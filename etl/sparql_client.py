@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 import logging
 import re
@@ -52,6 +53,7 @@ _locks: dict[str, threading.Lock] = {f: threading.Lock() for f in config.SPARQL_
 _client: httpx.Client | None = None
 # ultima risposta HTTP per fonte, in breve: va nei log quando una risposta è vuota o in errore (D-178)
 ultima_risposta: dict[str, str] = {}
+_richieste = itertools.count(1)  # rende diversa ogni variante_senza_copia anche nello stesso istante
 
 # intestazioni utili a capire da dove arriva una risposta (server, proxy, stato di Virtuoso)
 _INTESTAZIONI_DIAGNOSI = ("server", "via", "x-cache", "x-sql-state", "x-sql-message", "x-sparql-default-graph",
@@ -186,10 +188,20 @@ def _flatten(data: dict) -> list[dict]:
     return [{k: v["value"] for k, v in b.items()} for b in data["results"]["bindings"]]
 
 
-def query(fonte: Fonte, sparql: str, refresh: bool = False) -> list[dict]:
+def variante_senza_copia(sparql: str) -> str:
+    """La stessa query con un commento in fondo che cambia a ogni richiesta (D-178).
+
+    Il Senato risponde attraverso CloudFront, che conserva copie delle risposte per URL: il 27/12/2026 i runner di GitHub
+    hanno ricevuto per ore una copia vuota della query dei mandati, mentre dal Mac arrivava una copia piena. Un URL
+    diverso salta la copia e arriva al server. Il commento non cambia il risultato né la chiave della cache su disco."""
+    return f"{sparql}\n# richiesta {time.time_ns()}-{next(_richieste)}"
+
+
+def query(fonte: Fonte, sparql: str, refresh: bool = False, senza_copia: bool = False) -> list[dict]:
     """Esegue una SELECT su `fonte` e restituisce le righe come dict di stringhe.
 
-    La risposta grezza è salvata in cache e riusata, salvo refresh=True.
+    La risposta grezza è salvata in cache e riusata, salvo refresh=True. Con `senza_copia` la richiesta salta le copie
+    della rete di distribuzione davanti all'endpoint (variante_senza_copia); la cache su disco resta quella della query.
     """
     _check_fonte(fonte)
     sparql = _normalize(sparql)
@@ -202,7 +214,7 @@ def query(fonte: Fonte, sparql: str, refresh: bool = False) -> list[dict]:
         if len(data["results"]["bindings"]) >= SERVER_MAX_ROWS:
             raise TroncamentoError(f"{fonte}: la cache {path.name} contiene una risposta al tetto: va cancellata")
     else:
-        data = _fetch_con_pausa_waf(fonte, sparql)
+        data = _fetch_con_pausa_waf(fonte, variante_senza_copia(sparql) if senza_copia else sparql)
         n = len(data["results"]["bindings"])
         if n == 0:
             log.warning("%s: risposta senza righe: %s", fonte, ultima_risposta.get(fonte))

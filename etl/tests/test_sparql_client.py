@@ -236,3 +236,18 @@ def test_diagnosi_risposta_d178():
     assert d.startswith("HTTP 200, 0.50s, application/sparql-results+json, 47 byte")
     assert "'server': 'Virtuoso'" in d and "'x-sql-state': 'S1TAT'" in d
     assert "set-cookie" not in d and "\n" not in d
+
+
+def test_senza_copia_cambia_url_non_la_cache_d178(monkeypatch, tmp_path):
+    # D-178: la nuova prova manda una query diversa (salta le copie di CloudFront) ma salva nella cache della query
+    import config
+    import sparql_client
+    monkeypatch.setattr(config, "RAW_DIR", tmp_path)
+    inviate = []
+    monkeypatch.setattr(sparql_client, "_fetch_con_pausa_waf",
+                        lambda fonte, q: inviate.append(q) or {"results": {"bindings": [{"x": {"value": "1"}}]}})
+    q = "SELECT ?x WHERE { ?x ?p ?o }"
+    assert sparql_client.query("senato", q, refresh=True, senza_copia=True) == [{"x": "1"}]
+    assert inviate[0].startswith(q + "\n# richiesta ") and inviate[0] != q
+    assert sparql_client.cache_path("senato", q).exists()
+    assert sparql_client.variante_senza_copia(q) != sparql_client.variante_senza_copia(q)

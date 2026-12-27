@@ -59,7 +59,7 @@ class RispostaVuotaError(sparql_client.SparqlError):
 def estrai(ramo: str, refresh: bool = False, dormi: Callable[[float], None] = time.sleep) -> dict[str, list[dict]]:
     """Righe grezze dell'anagrafica di un ramo, per nome logico della query.
 
-    Una query di QUERY_MAI_VUOTE che torna vuota si rilegge dalla fonte fino a config.ANAGRAFICA_RIPROVE_VUOTA volte,
+    Una query di QUERY_MAI_VUOTE che torna vuota si rilegge dal server, saltando le copie di CloudFront, fino a config.ANAGRAFICA_RIPROVE_VUOTA volte,
     a distanza di config.ANAGRAFICA_ATTESA_VUOTA secondi (D-178); se resta vuota è un errore della fonte (D-29)."""
     dati = {}
     for nome, file in QUERY_ANAGRAFICA[ramo].items():
@@ -73,7 +73,8 @@ def estrai(ramo: str, refresh: bool = False, dormi: Callable[[float], None] = ti
             log.warning("%s: la query %s ha restituito 0 righe, nuova prova %d di %d tra %d s",
                         ramo, file, n + 1, config.ANAGRAFICA_RIPROVE_VUOTA, config.ANAGRAFICA_ATTESA_VUOTA)
             dormi(config.ANAGRAFICA_ATTESA_VUOTA)
-            dati[nome] = sparql_client.query(ramo, sparql, refresh=True)
+            # la nuova prova salta le copie della rete di distribuzione: la risposta vuota può essere una copia (D-178)
+            dati[nome] = sparql_client.query(ramo, sparql, refresh=True, senza_copia=True)
         if not dati[nome]:
             raise RispostaVuotaError(f"{ramo}: la query {file} ha restituito 0 righe "
                                      f"(ultima risposta: {sparql_client.ultima_risposta.get(ramo, 'non registrata')})")
