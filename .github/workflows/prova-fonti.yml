@@ -1,0 +1,32 @@
+# Prova di accesso agli endpoint SPARQL ufficiali dai runner di GitHub: poche query leggere, 5 s tra le richieste.
+name: Prova fonti
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prova:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      UA: "chimirappresenta-etl/0.1 (progetto non profit; dati aperti Camera e Senato)"
+    steps:
+      - name: Senato
+        run: |
+          prova() {
+            code=$(curl -s -o out.txt -w "%{http_code}" -G "$1" --data-urlencode "query=$2" \
+              -H "Accept: application/sparql-results+json" -H "User-Agent: $UA" --max-time 60)
+            echo "$3: HTTP $code, $(wc -c < out.txt) byte, inizio: $(head -c 120 out.txt | tr '\n' ' ')"
+            sleep 5
+          }
+          prova https://dati.senato.it/sparql 'ASK { ?s ?p ?o }' "senato ask"
+          prova https://dati.senato.it/sparql 'PREFIX osr: <http://dati.senato.it/osr/> SELECT ?v WHERE { ?v a osr:Votazione } LIMIT 3' "senato votazioni"
+          prova https://dati.senato.it/sparql 'PREFIX osr: <http://dati.senato.it/osr/> SELECT ?s WHERE { ?s a osr:Senatore } LIMIT 3' "senato senatori"
+      - name: Camera
+        run: |
+          code=$(curl -s -o out.txt -w "%{http_code}" -G https://dati.camera.it/sparql --data-urlencode "query=ASK { ?s ?p ?o }" \
+            -H "Accept: application/sparql-results+json" -H "User-Agent: $UA" --max-time 60)
+          echo "camera ask: HTTP $code, inizio: $(head -c 120 out.txt | tr '\n' ' ')"
