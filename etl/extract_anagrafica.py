@@ -41,12 +41,23 @@ def leggi_query(ramo: str, file: str) -> str:
     return (QUERIES_DIR / ramo / file).read_text(encoding="utf-8")
 
 
+# Query che nella XIX non possono mai essere vuote: una risposta vuota è un problema momentaneo della fonte (il 27/12/2026
+# il Senato ha restituito 0 righe per i mandati e subito dopo un HTTP 500), non un dato. Va ritentata (D-29), non caricata.
+QUERY_MAI_VUOTE = {"mandati", "gruppi", "adesioni"}
+
+
+class RispostaVuotaError(sparql_client.SparqlError):
+    """Risposta vuota a una query dell'anagrafica che non può esserlo: errore della fonte."""
+
+
 def estrai(ramo: str, refresh: bool = False) -> dict[str, list[dict]]:
     """Righe grezze dell'anagrafica di un ramo, per nome logico della query."""
-    return {
-        nome: sparql_client.query(ramo, leggi_query(ramo, file), refresh=refresh)
-        for nome, file in QUERY_ANAGRAFICA[ramo].items()
-    }
+    dati = {}
+    for nome, file in QUERY_ANAGRAFICA[ramo].items():
+        dati[nome] = sparql_client.query(ramo, leggi_query(ramo, file), refresh=refresh)
+        if nome in QUERY_MAI_VUOTE and not dati[nome]:
+            raise RispostaVuotaError(f"{ramo}: la query {file} ha restituito 0 righe")
+    return dati
 
 
 def estrai_governo(refresh: bool = False) -> list[dict]:

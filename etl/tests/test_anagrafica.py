@@ -642,3 +642,14 @@ def test_senato_mandati_diversi_restano_distinti():
     altro = _riga_senato(mandato="http://dati.senato.it/mandato/S_19_32598_2", inizio="2024-01-01")
     righe, avvisi = t.unisci_righe_mandato_senato([_riga_senato(), altro])
     assert len(righe) == 2 and not avvisi
+
+
+def test_mandati_vuoti_sono_errore_della_fonte(monkeypatch):
+    # 27/12/2026: il Senato ha restituito 0 righe per i mandati; il ramo deve essere ritentato (D-29), non caricato
+    import extract_anagrafica
+    import notte
+    import sparql_client
+    monkeypatch.setattr(sparql_client, "query", lambda ramo, q, refresh=False: [])
+    with pytest.raises(extract_anagrafica.RispostaVuotaError) as exc:
+        extract_anagrafica.estrai("senato")
+    assert isinstance(exc.value, notte.ERRORI_FONTE)
