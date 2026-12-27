@@ -50,6 +50,21 @@ SERVER_MAX_ROWS = config.SPARQL_SERVER_MAX_ROWS
 _last_request: dict[str, float] = {}
 _locks: dict[str, threading.Lock] = {f: threading.Lock() for f in config.SPARQL_ENDPOINTS}
 _client: httpx.Client | None = None
+# ultima risposta HTTP per fonte, in breve: va nei log quando una risposta è vuota o in errore (D-178)
+ultima_risposta: dict[str, str] = {}
+
+# intestazioni utili a capire da dove arriva una risposta (server, proxy, stato di Virtuoso)
+_INTESTAZIONI_DIAGNOSI = ("server", "via", "x-cache", "x-sql-state", "x-sql-message", "x-sparql-default-graph",
+                          "x-exec-milliseconds", "x-exec-db-activity", "content-length", "retry-after", "date")
+
+
+def diagnosi(resp: httpx.Response, durata: float | None = None) -> str:
+    """Descrizione breve di una risposta HTTP: codice, tipo, dimensione, intestazioni utili, inizio del testo."""
+    intest = {k: resp.headers[k] for k in _INTESTAZIONI_DIAGNOSI if k in resp.headers}
+    testo = resp.content[:300].decode("utf-8", errors="replace").replace("\n", " ")
+    tempo = f", {durata:.2f}s" if durata is not None else ""
+    return (f"HTTP {resp.status_code}{tempo}, {resp.headers.get('content-type', '?')}, {len(resp.content)} byte, "
+            f"intestazioni {intest}, inizio: {testo!r}")
 
 
 class SparqlError(RuntimeError):
@@ -122,7 +137,10 @@ def _fetch(fonte: str, sparql: str) -> dict:
         _throttle(fonte)
         t0 = time.monotonic()
         resp = _http().get(config.SPARQL_ENDPOINTS[fonte], params={"query": sparql})
-    log.debug("%s | HTTP %d | %.2fs | %s", fonte, resp.status_code, time.monotonic() - t0, resp.headers.get("content-type", ""))
+    ultima_risposta[fonte] = diagnosi(resp, time.monotonic() - t0)
+    log.debug("%s | %s", fonte, ultima_risposta[fonte])
+    if resp.status_code >= 400:
+        log.warning("%s: risposta in errore: %s", fonte, ultima_risposta[fonte])
     if resp.status_code == 403 and "html" in resp.headers.get("content-type", ""):
         raise WafBloccoError(f"{fonte}: HTTP 403 dal WAF: {resp.text[:200]}")
     if resp.status_code >= 400:
@@ -186,6 +204,8 @@ def query(fonte: Fonte, sparql: str, refresh: bool = False) -> list[dict]:
     else:
         data = _fetch_con_pausa_waf(fonte, sparql)
         n = len(data["results"]["bindings"])
+        if n == 0:
+            log.warning("%s: risposta senza righe: %s", fonte, ultima_risposta.get(fonte))
         if n >= SERVER_MAX_ROWS:
             # non si salva in cache: una risposta troncata non deve mai essere riusata
             raise TroncamentoError(f"{fonte}: {n} righe = tetto del server ({SERVER_MAX_ROWS}), risposta troncata")

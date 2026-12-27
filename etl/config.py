@@ -109,6 +109,10 @@ NOTTE_GIORNI_ATTI = 60
 # D-29: dopo il primo tentativo, altri 2 a distanza di 20 minuti; poi il ramo resta con i dati precedenti.
 NOTTE_TENTATIVI_EXTRA = int(os.getenv("NOTTE_TENTATIVI_EXTRA", "2"))
 NOTTE_ATTESA_TENTATIVO = _env_float("NOTTE_ATTESA_TENTATIVO", 1200.0)  # secondi
+# D-178: una query dell'anagrafica che non può essere vuota e torna vuota si riprova subito, prima di contare il tentativo
+# di D-29 come fallito: fino a ANAGRAFICA_RIPROVE_VUOTA volte, a distanza di ANAGRAFICA_ATTESA_VUOTA secondi.
+ANAGRAFICA_RIPROVE_VUOTA = int(os.getenv("ANAGRAFICA_RIPROVE_VUOTA", "2"))
+ANAGRAFICA_ATTESA_VUOTA = _env_float("ANAGRAFICA_ATTESA_VUOTA", 60.0)  # secondi
 # D-29: dopo 3 notti consecutive senza aggiornamento di un ramo il run fallisce (arriva l'email).
 NOTTE_MAX_NOTTI_SENZA_AGGIORNAMENTO = 3
 # Stato della procedura (notti senza aggiornamento, rotazione del Senato): viaggia con il database nella cache di Actions.

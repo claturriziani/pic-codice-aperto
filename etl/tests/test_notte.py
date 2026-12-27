@@ -264,3 +264,10 @@ def test_da_controllare_d168(tmp_path, monkeypatch):
                     [("v1", checks.DA_CONTROLLARE + "camera: 3 voti, 4 membri"), ("v2", "camera: scarto descritto")])
     con.close()
     assert notte.da_controllare("r1") == ["membri_votazione · v1 · camera: 3 voti, 4 membri"]
+
+
+def test_ordine_rami_senato_prima_d178():
+    # D-178: il Senato non aspetta i tentativi della Camera; l'ordine copre tutti i rami
+    assert set(notte.ORDINE_RAMI) == set(notte.RAMI)
+    assert sorted(notte.RAMI, key=notte.ORDINE_RAMI.index) == ["senato", "camera"]
+    assert sorted(("camera",), key=notte.ORDINE_RAMI.index) == ["camera"]

@@ -7,9 +7,15 @@ Ogni risposta passa dalla cache di sparql_client (data/raw/<fonte>/).
 
 from __future__ import annotations
 
+import logging
+import time
 from pathlib import Path
+from typing import Callable
 
+import config
 import sparql_client
+
+log = logging.getLogger("anagrafica")
 
 QUERIES_DIR = Path(__file__).resolve().parent / "queries"
 
@@ -50,13 +56,27 @@ class RispostaVuotaError(sparql_client.SparqlError):
     """Risposta vuota a una query dell'anagrafica che non può esserlo: errore della fonte."""
 
 
-def estrai(ramo: str, refresh: bool = False) -> dict[str, list[dict]]:
-    """Righe grezze dell'anagrafica di un ramo, per nome logico della query."""
+def estrai(ramo: str, refresh: bool = False, dormi: Callable[[float], None] = time.sleep) -> dict[str, list[dict]]:
+    """Righe grezze dell'anagrafica di un ramo, per nome logico della query.
+
+    Una query di QUERY_MAI_VUOTE che torna vuota si rilegge dalla fonte fino a config.ANAGRAFICA_RIPROVE_VUOTA volte,
+    a distanza di config.ANAGRAFICA_ATTESA_VUOTA secondi (D-178); se resta vuota è un errore della fonte (D-29)."""
     dati = {}
     for nome, file in QUERY_ANAGRAFICA[ramo].items():
-        dati[nome] = sparql_client.query(ramo, leggi_query(ramo, file), refresh=refresh)
-        if nome in QUERY_MAI_VUOTE and not dati[nome]:
-            raise RispostaVuotaError(f"{ramo}: la query {file} ha restituito 0 righe")
+        sparql = leggi_query(ramo, file)
+        dati[nome] = sparql_client.query(ramo, sparql, refresh=refresh)
+        if nome not in QUERY_MAI_VUOTE:
+            continue
+        for n in range(config.ANAGRAFICA_RIPROVE_VUOTA):
+            if dati[nome]:
+                break
+            log.warning("%s: la query %s ha restituito 0 righe, nuova prova %d di %d tra %d s",
+                        ramo, file, n + 1, config.ANAGRAFICA_RIPROVE_VUOTA, config.ANAGRAFICA_ATTESA_VUOTA)
+            dormi(config.ANAGRAFICA_ATTESA_VUOTA)
+            dati[nome] = sparql_client.query(ramo, sparql, refresh=True)
+        if not dati[nome]:
+            raise RispostaVuotaError(f"{ramo}: la query {file} ha restituito 0 righe "
+                                     f"(ultima risposta: {sparql_client.ultima_risposta.get(ramo, 'non registrata')})")
     return dati
 
 

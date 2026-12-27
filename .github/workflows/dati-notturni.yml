@@ -1,5 +1,6 @@
 # Aggiornamento quotidiano dei dati: estrazione da Camera e Senato (SPARQL), controlli, export del sito.
-# Gira sui runner di GitHub (repository pubblico). Due orari (UTC): il secondo parte solo se il primo non è riuscito.
+# Gira sui runner di GitHub (repository pubblico). Quattro orari (UTC, D-178): ognuno parte solo se oggi il sito non è
+# già stato ricostruito da un run precedente, così una fonte giù per un'ora non fa perdere la notte.
 # Lo stato della procedura (database e cache delle risposte) passa da un run all'altro nella cache di Actions.
 # Export del sito, copia settimanale dello stato e issue delle scelte editoriali stanno nel repository privato della
 # redazione (variabile PIC_REPO_PRIVATO, segreto PIC_PRIVATO_TOKEN); il sito si ricostruisce con il deploy hook di Vercel.
@@ -8,7 +9,9 @@ name: Dati notturni
 on:
   schedule:
     - cron: "17 0 * * *"
+    - cron: "17 2 * * *"
     - cron: "7 4 * * *"
+    - cron: "7 6 * * *"
   workflow_dispatch:
     inputs:
       since:
@@ -48,7 +51,9 @@ env:
   PIC_REPO_PRIVATO: claturriziani/parlamentoinchiaro
 
 jobs:
-  # un run programmato non rifà il lavoro se oggi (dalle 00:17 UTC) un altro run è già riuscito; quelli a mano partono sempre
+  # un run programmato non rifà il lavoro se oggi (dalle 00:17 UTC) un altro run ha già ricostruito il sito (D-178).
+  # Conta la ricostruzione, non l'esito del run: con un ramo fermo da 3 notti un run pubblica ed esce comunque in errore.
+  # I run a mano partono sempre.
   controlla:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -64,14 +69,19 @@ jobs:
         run: |
           if [ "$EVENTO" != "schedule" ]; then echo "salta=false" >> "$GITHUB_OUTPUT"; exit 0; fi
           dal="$(date -u +%F)T00:17:00Z"
-          gia=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/dati-notturni.yml/runs" \
-            -f created=">=$dal" -f status=success -f per_page=100 \
-            --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id] | join(\",\")")
+          gia=""
+          for id in $(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/dati-notturni.yml/runs" \
+              -f created=">=$dal" -f status=completed -f per_page=100 \
+              --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id"); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" \
+              --jq '[.jobs[].steps[]? | select(.name == "Ricostruzione del sito (deploy hook di Vercel)" and .conclusion == "success")] | length')
+            if [ "$n" -gt 0 ]; then gia="$gia $id"; fi
+          done
           if [ -n "$gia" ]; then
-            echo "salto: run già riusciti dopo $dal: $gia"
+            echo "salto: sito già ricostruito dopo $dal dai run$gia"
             echo "salta=true" >> "$GITHUB_OUTPUT"
           else
-            echo "nessun run riuscito dopo $dal: procedo"
+            echo "nessun run ha ricostruito il sito dopo $dal: procedo"
             echo "salta=false" >> "$GITHUB_OUTPUT"
           fi
 
@@ -205,6 +215,11 @@ jobs:
           CODICE="${{ steps.notte.outputs.codice }}"
           case "$CODICE" in
             0) echo "procedura riuscita" ;;
-            2) echo "::error::dati pubblicati, ma un ramo è fermo da 3 notti o ha un errore non della fonte"; exit 1 ;;
+            2) if [ "${{ steps.notte.outputs.pubblicare }}" = "true" ]; then
+                 echo "::error::dati pubblicati, ma un ramo è fermo da 3 notti o ha un errore non della fonte"
+               else
+                 echo "::error::nessun ramo aggiornato: nessuna pubblicazione, restano online i dati precedenti"
+               fi
+               exit 1 ;;
             *) echo "::error::procedura fallita (codice ${CODICE:-assente}): nessuna pubblicazione, restano online i dati precedenti"; exit 1 ;;
           esac

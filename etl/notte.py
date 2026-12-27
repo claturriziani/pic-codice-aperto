@@ -1,6 +1,6 @@
 """Procedura notturna di aggiornamento dei dati (PIPE, T2.8; D-29, D-54, D-126, D-127, D-131).
 
-Ogni notte, per ramo (Camera, poi Senato), con la regola di D-29 sulla fonte giù:
+Ogni notte, per ramo (Senato, poi Camera: ORDINE_RAMI, D-178), con la regola di D-29 sulla fonte giù:
   anagrafica (sempre dalla fonte) -> votazioni degli ultimi config.NOTTE_GIORNI_VOTAZIONI giorni, rilette dalla fonte
   (i blocchi di voti sono in cache per seduta: senza rilettura resterebbero quelli della prima notte) -> per il Senato,
   collegamenti votazione -> atto dell'anno, ddl e documenti.
@@ -53,6 +53,9 @@ import transform_anagrafica
 log = logging.getLogger("notte")
 
 RAMI = ("camera", "senato")
+# D-178: ordine di lavoro dei rami. I tentativi di D-29 di un ramo con la fonte giù durano circa 40 minuti: il Senato
+# va per primo, così non aspetta quelli della Camera.
+ORDINE_RAMI = ("senato", "camera")
 QA_DIR = config.PROCESSED_DIR / "qa"
 ERRORI_FONTE = (sparql_client.SparqlError, httpx.HTTPError, tenacity.RetryError, TimeoutError, ConnectionError)
 
@@ -324,7 +327,7 @@ def esegui(oggi: date, since: date, settimanale: bool, rami: tuple[str, ...] = R
     aggiornati: dict[str, bool] = {}
     errori_non_fonte: list[str] = []
 
-    for ramo in rami:
+    for ramo in sorted(rami, key=ORDINE_RAMI.index):
         t = time.monotonic()
         try:
             res, errori = con_tentativi(ramo, lambda: aggiorna_ramo(ramo, since, oggi, settimanale, stato))

@@ -223,3 +223,16 @@ def test_i_test_offline_non_chiamano_la_rete():
     # conftest.py: in un test non marcato `network` ogni richiesta httpx fallisce subito
     with pytest.raises(RuntimeError, match="chiamata di rete vietata"):
         httpx.get("https://dati.camera.it/sparql")
+
+
+def test_diagnosi_risposta_d178():
+    # D-178: una risposta vuota o in errore lascia nel log codice, tipo, dimensione, intestazioni utili e inizio del testo
+    import httpx
+    import sparql_client
+    resp = httpx.Response(200, headers={"content-type": "application/sparql-results+json", "server": "Virtuoso",
+                                        "x-sql-state": "S1TAT", "set-cookie": "non-serve"},
+                          content=b'{"head":{"vars":[]},\n"results":{"bindings":[]}}')
+    d = sparql_client.diagnosi(resp, 0.5)
+    assert d.startswith("HTTP 200, 0.50s, application/sparql-results+json, 47 byte")
+    assert "'server': 'Virtuoso'" in d and "'x-sql-state': 'S1TAT'" in d
+    assert "set-cookie" not in d and "\n" not in d

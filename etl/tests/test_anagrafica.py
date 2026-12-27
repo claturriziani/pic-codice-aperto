@@ -649,7 +649,32 @@ def test_mandati_vuoti_sono_errore_della_fonte(monkeypatch):
     import extract_anagrafica
     import notte
     import sparql_client
-    monkeypatch.setattr(sparql_client, "query", lambda ramo, q, refresh=False: [])
+    chiamate = []
+    monkeypatch.setattr(sparql_client, "query", lambda ramo, q, refresh=False: chiamate.append(refresh) or [])
+    pause = []
     with pytest.raises(extract_anagrafica.RispostaVuotaError) as exc:
-        extract_anagrafica.estrai("senato")
+        extract_anagrafica.estrai("senato", dormi=pause.append)
     assert isinstance(exc.value, notte.ERRORI_FONTE)
+    # D-178: prima di arrendersi la query si rilegge dalla fonte (refresh) config.ANAGRAFICA_RIPROVE_VUOTA volte
+    import config
+    assert chiamate == [False] + [True] * config.ANAGRAFICA_RIPROVE_VUOTA
+    assert pause == [config.ANAGRAFICA_ATTESA_VUOTA] * config.ANAGRAFICA_RIPROVE_VUOTA
+
+
+def test_mandati_vuoti_poi_pieni_alla_nuova_prova(monkeypatch):
+    # D-178: una risposta vuota momentanea non fa perdere il tentativo: la nuova prova rapida trova le righe
+    import extract_anagrafica
+    import sparql_client
+    risposte = {"senatori_mandati.rq": [[], [{"senatore": "s1"}]]}
+
+    def finta(ramo, q, refresh=False):
+        for file, coda in risposte.items():
+            if extract_anagrafica.leggi_query(ramo, file) == q:
+                return coda.pop(0)
+        return [{"x": "1"}]
+
+    monkeypatch.setattr(sparql_client, "query", finta)
+    pause = []
+    dati = extract_anagrafica.estrai("senato", dormi=pause.append)
+    assert dati["mandati"] == [{"senatore": "s1"}]
+    assert len(pause) == 1
