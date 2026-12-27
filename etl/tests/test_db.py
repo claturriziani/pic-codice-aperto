@@ -57,6 +57,19 @@ def test_init_db_con_partiti_referenziati_da_tabelle_derivate(con):
     assert con.execute("SELECT count(*) FROM posizione_partito").fetchone()[0] == 1
 
 
+def test_init_db_nota_cambiata_su_partito_referenziato(con):
+    # la nota di partiti.csv è interna: un cambio del solo testo della nota su un partito già referenziato da
+    # posizione_partito non deve far fallire init_db (DuckDB non aggiorna righe referenziate)
+    db.init_db(con)
+    con.execute("INSERT INTO votazione (id, ramo, data, oggetto, tipo, modalita, fonte_uri) "
+                "VALUES ('v1', 'camera', DATE '2023-01-01', 'x', 'finale', 'nominale', 'u')")
+    pid = con.execute("SELECT id FROM partito WHERE coalizione_2022_id IS NOT NULL LIMIT 1").fetchone()[0]
+    con.execute("UPDATE partito SET note = 'testo precedente della nota' WHERE id = ?", [pid])
+    con.execute("INSERT INTO posizione_partito (votazione_id, partito_id, posizione) VALUES ('v1', ?, 'favorevole')", [pid])
+    db.init_db(con)
+    assert con.execute("SELECT count(*) FROM posizione_partito").fetchone()[0] == 1
+
+
 def test_scheda_editoriale_per_provvedimento(con):
     # D-39, D-40 (aggiornamento del 20/10/2026): una scheda per provvedimento
     db.init_db(con)

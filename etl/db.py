@@ -205,9 +205,13 @@ def _read_csv(nome_file: str, colonne: list[str]) -> list[tuple]:
 def _righe_cambiate(con: duckdb.DuckDBPyConnection, tabella: str, colonne: list[str], righe: list[tuple]) -> list[tuple]:
     """Righe del CSV nuove o diverse da quelle nel DB (confronto come testo). L'upsert di DuckDB riscrive anche le
     colonne con FK (es. partito.coalizione_2022_id) e fallisce se la riga è referenziata da una tabella derivata
-    (posizione_partito, T2.5) anche a valore invariato: le righe uguali non si riscrivono."""
+    (posizione_partito, T2.5) anche a valore invariato: le righe uguali non si riscrivono.
+    La colonna `note` non conta nel confronto: è interna (mai negli export) e un cambio del solo testo della nota su una
+    riga referenziata farebbe fallire l'upsert. Una riga nuova o con un altro campo cambiato riscrive anche la nota."""
+    da_confrontare = [i for i, c in enumerate(colonne) if c != "note"]
+
     def testo(r):
-        return tuple(None if v is None else str(v) for v in r)
+        return tuple(None if r[i] is None else str(r[i]) for i in da_confrontare)
     esistenti = {r[0]: testo(r) for r in con.execute(f"SELECT {', '.join(colonne)} FROM {tabella}").fetchall()}
     return [r for r in righe if esistenti.get(r[0]) != testo(r)]
 
