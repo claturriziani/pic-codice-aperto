@@ -1,0 +1,16 @@
+# Camera · gruppi parlamentari XIX: titolo, sigla, date. Validata il 2026-10-19: 10 gruppi.
+# dc:title ha la forma "NOME (SIGLA) (GG.MM.AAAA" (parentesi non chiusa): il nome ufficiale si
+# ricava togliendo sigla e data. La fonte pubblica solo la denominazione attuale (nessuno storico).
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX dct: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?gruppo ?titolo ?sigla ?inizio ?fine
+WHERE {
+  ?gruppo a ocd:gruppoParlamentare ;
+          ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> .
+  OPTIONAL { ?gruppo dc:title ?titolo }
+  OPTIONAL { ?gruppo dct:alternative ?sigla }
+  OPTIONAL { ?gruppo ocd:startDate ?inizio }
+  OPTIONAL { ?gruppo ocd:endDate ?fine }
+}
+ORDER BY ?gruppo

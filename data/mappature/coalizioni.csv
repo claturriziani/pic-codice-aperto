@@ -1,0 +1,9 @@
+id,nome,tipo,ordine,note
+cdx_2022,Centrodestra,elettorale_2022,1,"Coalizione alle politiche del 25/09/2022"
+csx_2022,Centrosinistra,elettorale_2022,2,"Coalizione alle politiche del 25/09/2022"
+m5s_2022,Movimento 5 Stelle,elettorale_2022,3,"Corsa autonoma nel 2022"
+terzo_polo_2022,Azione – Italia Viva,elettorale_2022,4,"Lista unica nel 2022, poi gruppi separati: verificare le date"
+altri_2022,Altre liste,elettorale_2022,5,"SVP, Sud chiama Nord, ecc."
+nuovi,Formazioni nate dopo il 2022,elettorale_2022,6,"Partiti non presenti alle elezioni 2022"
+maggioranza,Maggioranza di governo,governo,1,"Rispetto al governo in carica alla data del voto"
+opposizione,Opposizione,governo,2,

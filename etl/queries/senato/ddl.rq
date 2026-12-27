@@ -1,0 +1,17 @@
+# Senato · ddl della XIX (una riga per fase/lettura: ?ddl = idFase; ?idDdl raggruppa le letture).
+# Legge: statoDdl ("appr. definit. Legge"), numeroLegge, dataLegge. ~5.270 fasi, ~4.790 ddl.
+PREFIX osr: <http://dati.senato.it/osr/>
+SELECT DISTINCT ?ddl ?idDdl ?fase ?ramo ?natura ?titolo ?titoloBreve ?dataPresentazione ?statoDdl ?dataStatoDdl ?numeroLegge ?dataLegge
+WHERE {
+  ?ddl a osr:Ddl ; osr:legislatura 19 ; osr:idDdl ?idDdl ; osr:titolo ?titolo .
+  OPTIONAL { ?ddl osr:fase ?fase }
+  OPTIONAL { ?ddl osr:ramo ?ramo }
+  OPTIONAL { ?ddl osr:natura ?natura }
+  OPTIONAL { ?ddl osr:titoloBreve ?titoloBreve }
+  OPTIONAL { ?ddl osr:dataPresentazione ?dataPresentazione }
+  OPTIONAL { ?ddl osr:statoDdl ?statoDdl }
+  OPTIONAL { ?ddl osr:dataStatoDdl ?dataStatoDdl }
+  OPTIONAL { ?ddl osr:numeroLegge ?numeroLegge }
+  OPTIONAL { ?ddl osr:dataLegge ?dataLegge }
+}
+ORDER BY ?ddl

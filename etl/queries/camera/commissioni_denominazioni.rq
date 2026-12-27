@@ -1,0 +1,14 @@
+# Camera · organi della XIX con denominazione (rdfs:label, es. «VI COMMISSIONE (FINANZE)») e tipo (dc:type, es.
+# «COMMISSIONE PERMANENTE»), per il nome delle commissioni di atti_assegnazioni.rq (D-58 punto 2). Predicati verificati
+# su organo.rdf/o19_3506 il 12/11/2026. Una sola richiesta, pochi record.
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?organo ?nome ?tipo
+WHERE {
+  ?organo a ocd:organo ;
+          ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> .
+  OPTIONAL { ?organo rdfs:label ?nome }
+  OPTIONAL { ?organo dc:type ?tipo }
+}
+ORDER BY ?organo

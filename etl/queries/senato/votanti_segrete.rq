@@ -1,0 +1,11 @@
+# Senato · chi ha partecipato alle votazioni segrete ({da}, {a} ISO), per anno (T1.8).
+# La fonte pubblica la partecipazione (osr:votante), non la direzione del voto: espressione voto_segreto.
+PREFIX osr: <http://dati.senato.it/osr/>
+SELECT DISTINCT ?votazione ?senatore WHERE {
+  ?votazione a osr:Votazione ; osr:legislatura 19 ; osr:tipoVotazione ?tipo ;
+             osr:seduta ?seduta ; osr:votante ?senatore .
+  ?seduta osr:dataSeduta ?data .
+  FILTER(STR(?tipo) = "segreta")
+  FILTER(STR(?data) >= "{da}" && STR(?data) <= "{a}")
+}
+ORDER BY ?votazione ?senatore

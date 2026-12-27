@@ -1,0 +1,13 @@
+# Camera · sedute 376, 377, 387, 388 (5-27 novembre 2024): mancano 278 votazioni nel dump
+# votazione-19. Verifica se lo SPARQL ha le votazioni e i voti individuali.
+# Attesi da Openpolis: 376 → ≥16, 377 → ≥84, 387 → 92, 388 → ≥84 votazioni, ~400 voti ciascuna.
+PREFIX ocd: <http://dati.camera.it/ocd/>
+SELECT ?seduta (COUNT(DISTINCT ?votazione) AS ?votazioni) (COUNT(DISTINCT ?voto) AS ?voti)
+WHERE {
+  ?votazione a ocd:votazione ; ocd:rif_seduta ?seduta .
+  FILTER(?seduta = <http://dati.camera.it/ocd/seduta.rdf/s19_376> || ?seduta = <http://dati.camera.it/ocd/seduta.rdf/s19_377>
+      || ?seduta = <http://dati.camera.it/ocd/seduta.rdf/s19_387> || ?seduta = <http://dati.camera.it/ocd/seduta.rdf/s19_388>)
+  OPTIONAL { ?voto a ocd:voto ; ocd:rif_votazione ?votazione . }
+}
+GROUP BY ?seduta
+ORDER BY ?seduta

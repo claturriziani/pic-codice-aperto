@@ -1,0 +1,38 @@
+# dati generati
+data/raw/*
+data/processed/*
+data/*.duckdb
+data/*.duckdb.wal
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# node / next
+node_modules/
+web/.next/
+web/out/
+
+# segreti e sistema
+.env
+.DS_Store
+
+# configurazione locale dell'anteprima di Claude Code
+.claude/launch.json
+.playwright-mcp/
+web/public/dati/
+data/stato/
+
+# materiali interni della redazione (repository privato): mai in questo repository
+docs/
+prompts/
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+interno/
+setup/
+teaser/

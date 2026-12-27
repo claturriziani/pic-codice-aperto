@@ -1,0 +1,17 @@
+# Senato · voti individuali di una seduta, per blocco di numeri di votazione.
+# Segnaposto: {seduta} (URI della SedutaAssemblea), {da_num}, {a_num}.
+# Una riga per (votazione, senatore, espressione). Circa 195 righe per votazione:
+# blocchi da 40 votazioni restano sotto il tetto di 10.000 righe.
+# Validata il 2026-10-18 (Virtuoso del Senato: niente VALUES/BIND/GROUP_CONCAT/SAMPLE).
+PREFIX osr: <http://dati.senato.it/osr/>
+SELECT DISTINCT ?votazione ?senatore ?espressione WHERE {
+  ?votazione a osr:Votazione ;
+             osr:seduta <{seduta}> ;
+             osr:numero ?num ;
+             ?espressione ?senatore .
+  FILTER(xsd:integer(?num) >= {da_num} && xsd:integer(?num) <= {a_num})
+  FILTER(?espressione = osr:favorevole || ?espressione = osr:contrario || ?espressione = osr:astenuto
+         || ?espressione = osr:presenteNonVotante || ?espressione = osr:richiedenteNonVotante
+         || ?espressione = osr:inCongedoMissione)
+}
+ORDER BY ?votazione ?senatore ?espressione

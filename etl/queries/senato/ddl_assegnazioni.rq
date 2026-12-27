@@ -1,0 +1,19 @@
+# Senato · (per intervallo di data di presentazione {da}..{a}, AAAA-MM-GG: la paginazione con
+# OFFSET dà 500 su questo endpoint, D-24) · assegnazioni dei ddl XIX alle commissioni (T2.1).
+# osr:assegnazione è un nodo anonimo con osr:organo (URI della commissione), osr:tipoCommissione
+# ("primaria" = commissione di merito, "consultiva"), osr:sede (solo per la primaria: referente, redigente…),
+# osr:dataAssegnazione, rdfs:label (nome breve della commissione). Verificato su ddl/55178 (S.2) il 26/10/2026.
+# Virtuoso del Senato: un solo FILTER, prima degli OPTIONAL.
+PREFIX osr: <http://dati.senato.it/osr/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?ddl ?organo ?etichetta ?tipoCommissione ?sede ?dataAssegnazione
+WHERE {
+  ?ddl a osr:Ddl ; osr:legislatura 19 ; osr:dataPresentazione ?dp ; osr:assegnazione ?as .
+  ?as osr:organo ?organo .
+  FILTER(STR(?dp) >= "{da}" && STR(?dp) <= "{a}")
+  OPTIONAL { ?as rdfs:label ?etichetta }
+  OPTIONAL { ?as osr:tipoCommissione ?tipoCommissione }
+  OPTIONAL { ?as osr:sede ?sede }
+  OPTIONAL { ?as osr:dataAssegnazione ?dataAssegnazione }
+}
+ORDER BY ?ddl ?organo ?dataAssegnazione

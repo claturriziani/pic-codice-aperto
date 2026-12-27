@@ -1,0 +1,10 @@
+# Camera · votazioni pubblicate con il namespace errato http://dati.intra.camera.it/ocd/ (T1.7).
+# Caso noto: vs19_376_012 (voto finale C.1849, 2024-11-05), tipo intra:votazione, mentre i suoi voti
+# individuali usano il namespace corretto (ocd:rif_votazione). Query leggera: parte dal tipo intra,
+# non scandisce le classi. Tutte le proprietà, normalizzate in Python.
+SELECT DISTINCT ?votazione ?p ?o WHERE {
+  ?votazione a <http://dati.intra.camera.it/ocd/votazione> ;
+             ?p ?o .
+  FILTER(CONTAINS(STR(?votazione), "vs19_"))
+}
+ORDER BY ?votazione ?p

@@ -1,0 +1,22 @@
+# Camera · componenti politiche del gruppo Misto XIX (6 nel dump) e loro membri con date.
+# Membri via ocd:siComponeDi (nodi blank nel dump). Proprietà del nodo (validate il 2026-10-18):
+# ocd:rif_deputato, ocd:startDate, ocd:endDate.
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX dct: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?componente ?sigla ?titolo ?inizioComp ?fineComp ?deputato ?inizio ?fine
+WHERE {
+  ?componente a ocd:componenteGruppoMisto ;
+              ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> .
+  OPTIONAL { ?componente dct:alternative ?sigla }
+  OPTIONAL { ?componente dc:title ?titolo }
+  OPTIONAL { ?componente ocd:startDate ?inizioComp }
+  OPTIONAL { ?componente ocd:endDate ?fineComp }
+  OPTIONAL {
+    ?componente ocd:siComponeDi ?m .
+    OPTIONAL { ?m ocd:rif_deputato ?deputato }
+    OPTIONAL { ?m ocd:startDate ?inizio }
+    OPTIONAL { ?m ocd:endDate ?fine }
+  }
+}
+ORDER BY ?componente ?deputato

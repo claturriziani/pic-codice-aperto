@@ -1,0 +1,16 @@
+# Camera · stati dell'iter dei progetti di legge XIX (T2.1), 3 di 3: una riga per stato (ocd:rif_statoIter).
+# Stesso filtro per data di presentazione di atti.rq.
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+SELECT ?atto ?stato ?stato_titolo ?stato_data
+WHERE {
+  ?atto a ocd:atto ;
+        ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> ;
+        dc:date ?data ;
+        ocd:rif_statoIter ?stato .
+  FILTER(STR(?data) >= "{da}" && STR(?data) <= "{a}")
+  OPTIONAL { ?stato dc:title ?stato_titolo }
+  OPTIONAL { ?stato dc:date ?stato_data }
+}
+ORDER BY ?atto ?stato
+LIMIT {limit} OFFSET {offset}

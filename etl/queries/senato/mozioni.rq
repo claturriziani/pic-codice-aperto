@@ -1,0 +1,12 @@
+# Mozioni della XIX (osr:SindacatoIspettivo, tipo "Mozione"): numero, data, link al testo, firmatari (S2-06, D-70).
+# La fonte non indica il primo firmatario (nessun osr:primoFirmatario sulle iniziative, verifica dell'01/11/2026).
+PREFIX osr: <http://dati.senato.it/osr/>
+SELECT DISTINCT ?s ?numero ?data ?testo ?iniziativa ?presentatore ?senatore WHERE {
+  ?s a osr:SindacatoIspettivo ; osr:tipo ?tipo ; osr:numero ?numero ; osr:legislatura ?leg .
+  FILTER(str(?leg) = "19" && str(?tipo) = "Mozione")
+  OPTIONAL { ?s osr:dataPresentazione ?data }
+  OPTIONAL { ?s osr:URLTesto ?testo }
+  OPTIONAL { ?s osr:iniziativa ?iniziativa .
+             OPTIONAL { ?iniziativa osr:presentatore ?presentatore }
+             OPTIONAL { ?iniziativa osr:senatore ?senatore } }
+} ORDER BY ?s ?iniziativa

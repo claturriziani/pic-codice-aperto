@@ -1,0 +1,23 @@
+# Camera · incarichi XIX: organi (commissioni, giunte, comitati, delegazioni) via ocd:membro (nodo
+# blank), uffici parlamentari via ocd:rif_ufficioParlamentare (carica in un organo: presidente,
+# vicepresidente, segretario, capogruppo...), incarichi di gruppo via ocd:rif_incarico (ruolo).
+# Validata il 2026-10-18 (2.506 righe); il 2026-10-19 aggiunte date, organo, carica e ruolo.
+# Membri di governo: membri_governo.rq.
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?deputato ?tipo ?incarico ?etichetta ?organo ?nomeOrgano ?gruppo ?carica ?ruolo ?inizio ?fine
+WHERE {
+  ?deputato a ocd:deputato ;
+            ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> ;
+            ?tipo ?incarico .
+  FILTER(?tipo = ocd:membro || ?tipo = ocd:rif_ufficioParlamentare || ?tipo = ocd:rif_incarico)
+  OPTIONAL { ?incarico rdfs:label ?etichetta }
+  OPTIONAL { ?incarico ocd:rif_organo ?organo . OPTIONAL { ?organo dc:title ?nomeOrgano } }
+  OPTIONAL { ?incarico ocd:rif_gruppoParlamentare ?gruppo }
+  OPTIONAL { ?incarico ocd:carica ?carica }
+  OPTIONAL { ?incarico ocd:ruolo ?ruolo }
+  OPTIONAL { ?incarico ocd:startDate ?inizio }
+  OPTIONAL { ?incarico ocd:endDate ?fine }
+}
+ORDER BY ?deputato ?tipo ?incarico

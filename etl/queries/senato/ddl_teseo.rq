@@ -1,0 +1,16 @@
+# Senato · (per intervallo di data di presentazione {da}..{a}, AAAA-MM-GG: la paginazione con
+# OFFSET dà 500 su questo endpoint, D-24) · descrittori TESEO dei ddl XIX. livello "Generale" (descrittori dell'intero atto) o
+# "Articoli" (per articolo, con osr:articoli). I concetti TESEO sono skos:Concept con solo prefLabel
+# (nessuna gerarchia broader/narrower nello SPARQL).
+# Virtuoso del Senato: un solo FILTER, prima degli OPTIONAL (con due FILTER il risultato era vuoto).
+PREFIX osr: <http://dati.senato.it/osr/>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT DISTINCT ?ddl ?teseo ?etichetta
+WHERE {
+  ?ddl a osr:Ddl ; osr:legislatura 19 ; osr:dataPresentazione ?dp ; osr:classificazione ?c .
+  ?c osr:livello ?liv ; dct:subject ?teseo .
+  ?teseo skos:prefLabel ?etichetta .
+  FILTER(STR(?liv) = "Generale" && STR(?dp) >= "{da}" && STR(?dp) <= "{a}")
+}
+ORDER BY ?ddl ?teseo

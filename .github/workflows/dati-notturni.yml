@@ -1,0 +1,197 @@
+# Aggiornamento quotidiano dei dati: estrazione da Camera e Senato (SPARQL), controlli, export del sito.
+# Gira sui runner di GitHub (repository pubblico). Due orari (UTC): il secondo parte solo se il primo non è riuscito.
+# Lo stato della procedura (database e cache delle risposte) passa da un run all'altro nella cache di Actions.
+# Export del sito, copia settimanale dello stato e issue delle scelte editoriali stanno nel repository privato della
+# redazione (variabile PIC_REPO_PRIVATO, segreto PIC_PRIVATO_TOKEN); il sito si ricostruisce con il deploy hook di Vercel.
+name: Dati notturni
+
+on:
+  schedule:
+    - cron: "17 0 * * *"
+    - cron: "7 4 * * *"
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "Inizio della finestra delle votazioni (AAAA-MM-GG); vuoto = ultimi 14 giorni"
+        required: false
+        default: ""
+      settimanale:
+        description: "Parte della domenica (ricontrollo, atti): auto = solo la domenica"
+        type: choice
+        options: [auto, si, "no"]
+        default: auto
+      pubblica:
+        description: "Pubblica l'export e ricostruisce il sito se tutto è riuscito"
+        type: boolean
+        default: true
+      copia_stato:
+        description: "Copia dello stato nel repository privato anche se non è domenica"
+        type: boolean
+        default: false
+      stato_da_release:
+        description: "Riparti dalla copia dello stato nel repository privato, ignorando la cache di Actions"
+        type: boolean
+        default: false
+
+# un solo run alla volta: lo stato passa da un run all'altro
+concurrency:
+  group: dati-notturni
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  TZ: Europe/Rome
+  WAF_MAX_PAUSE: "0"
+  SPARQL_MAX_RETRIES: "3"
+  PYTHONUNBUFFERED: "1"
+  PIC_REPO_PRIVATO: claturriziani/parlamentoinchiaro
+
+jobs:
+  # un run programmato non rifà il lavoro se oggi (dalle 00:17 UTC) un altro run è già riuscito; quelli a mano partono sempre
+  controlla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      salta: ${{ steps.c.outputs.salta }}
+    steps:
+      - id: c
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENTO: ${{ github.event_name }}
+        run: |
+          if [ "$EVENTO" != "schedule" ]; then echo "salta=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          dal="$(date -u +%F)T00:17:00Z"
+          gia=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/dati-notturni.yml/runs" \
+            -f created=">=$dal" -f status=success -f per_page=100 \
+            --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id] | join(\",\")")
+          if [ -n "$gia" ]; then
+            echo "salto: run già riusciti dopo $dal: $gia"
+            echo "salta=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "nessun run riuscito dopo $dal: procedo"
+            echo "salta=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  aggiorna:
+    needs: controlla
+    if: needs.controlla.outputs.salta != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Ripristino dello stato dalla cache di Actions
+        id: cache
+        if: ${{ !inputs.stato_da_release }}
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/chimirappresenta.duckdb
+            data/raw/camera
+            data/raw/senato
+            data/raw/openpolis
+            data/processed/open
+            data/processed/qa
+            data/stato
+          key: stato-pipeline-${{ github.run_id }}
+          restore-keys: stato-pipeline-
+
+      - name: Ripristino dalla copia nel repository privato (primo run o cache scaduta)
+        if: steps.cache.outputs.cache-matched-key == ''
+        env:
+          GH_TOKEN: ${{ secrets.PIC_PRIVATO_TOKEN }}
+          GH_REPO: ${{ env.PIC_REPO_PRIVATO }}
+        run: scripts/stato-pipeline.sh ripristina
+
+      - name: Stato di partenza
+        run: |
+          du -sh data/chimirappresenta.duckdb data/raw/* data/processed/* 2>/dev/null || true
+          df -h . | tail -1
+          echo "cache: ${{ steps.cache.outputs.cache-matched-key || 'nessuna (copia nel repository privato)' }}"
+
+      - name: Procedura (ETL, controlli, export)
+        id: notte
+        run: |
+          ARGS="--settimanale ${{ inputs.settimanale || 'auto' }}"
+          if [ -n "${{ inputs.since }}" ]; then ARGS="$ARGS --since ${{ inputs.since }}"; fi
+          set +e
+          uv run --frozen etl/notte.py $ARGS
+          CODICE=$?
+          set -e
+          echo "codice=$CODICE" >> "$GITHUB_OUTPUT"
+          PUBBLICARE=$(python3 -c "import json;print(str(json.load(open('data/processed/qa/notte.json')).get('pubblicare', False)).lower())" 2>/dev/null || echo false)
+          echo "pubblicare=$PUBBLICARE" >> "$GITHUB_OUTPUT"
+          SALVA=$(python3 -c "import json;print(str(json.load(open('data/processed/qa/notte.json')).get('salva_stato', False)).lower())" 2>/dev/null || echo false)
+          echo "salva_stato=$SALVA" >> "$GITHUB_OUTPUT"
+          echo "codice $CODICE, pubblicare $PUBBLICARE"
+
+      # lo stato si salva anche se il run fallisce, salvo un database forse a metà («salva_stato» falso)
+      - name: Salvataggio dello stato nella cache di Actions
+        if: always() && steps.notte.outputs.salva_stato == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/chimirappresenta.duckdb
+            data/raw/camera
+            data/raw/senato
+            data/raw/openpolis
+            data/processed/open
+            data/processed/qa
+            data/stato
+          key: stato-pipeline-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Test essenziali
+        if: steps.notte.outputs.pubblicare == 'true'
+        run: env -u WAF_MAX_PAUSE -u SPARQL_MAX_RETRIES uv run --frozen pytest etl/tests -q -rf -p no:cacheprovider
+
+      - name: Pubblicazione dell'export (Release dati-sito del repository privato)
+        if: steps.notte.outputs.pubblicare == 'true' && (github.event_name == 'schedule' || inputs.pubblica)
+        env:
+          GH_TOKEN: ${{ secrets.PIC_PRIVATO_TOKEN }}
+          GH_REPO: ${{ env.PIC_REPO_PRIVATO }}
+        run: scripts/pubblica-dati-sito.sh
+
+      - name: Ricostruzione del sito (deploy hook di Vercel)
+        if: steps.notte.outputs.pubblicare == 'true' && (github.event_name == 'schedule' || inputs.pubblica)
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          test -n "$VERCEL_DEPLOY_HOOK" || { echo "segreto VERCEL_DEPLOY_HOOK mancante"; exit 1; }
+          curl -fsS -X POST "$VERCEL_DEPLOY_HOOK" -o /dev/null -w "deploy hook: HTTP %{http_code}\n"
+
+      - name: Copia settimanale dello stato nel repository privato
+        if: steps.notte.outputs.salva_stato == 'true' && (steps.notte.outputs.codice == '0' || steps.notte.outputs.codice == '2')
+        env:
+          GH_TOKEN: ${{ secrets.PIC_PRIVATO_TOKEN }}
+          GH_REPO: ${{ env.PIC_REPO_PRIVATO }}
+        run: |
+          if [ "$(date +%u)" = "7" ] || [ "${{ inputs.copia_stato }}" = "true" ]; then
+            scripts/stato-pipeline.sh pubblica
+          else
+            echo "non è domenica: nessuna copia"
+          fi
+
+      # issue «Scelte editoriali in attesa» nel repository privato: l'elenco dei casi non compare nel repository pubblico
+      - name: Issue delle scelte editoriali (repository privato)
+        if: always() && steps.notte.outputs.codice != ''
+        env:
+          GH_TOKEN: ${{ secrets.PIC_PRIVATO_TOKEN }}
+          GH_REPO: ${{ env.PIC_REPO_PRIVATO }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 scripts/issue_scelte_editoriali.py data/processed/qa/notte.json data/processed/qa/scelte_editoriali.md
+
+      - name: Esito
+        if: always()
+        run: |
+          CODICE="${{ steps.notte.outputs.codice }}"
+          case "$CODICE" in
+            0) echo "procedura riuscita" ;;
+            2) echo "::error::dati pubblicati, ma un ramo è fermo da 3 notti o ha un errore non della fonte"; exit 1 ;;
+            *) echo "::error::procedura fallita (codice ${CODICE:-assente}): nessuna pubblicazione, restano online i dati precedenti"; exit 1 ;;
+          esac

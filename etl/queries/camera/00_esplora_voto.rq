@@ -1,0 +1,12 @@
+# Camera · predicati di ocd:voto su una votazione nota (vs19_722_034, fiducia 2026-10-07,
+# 400 voti nominali su Openpolis). Serve a confermare i nomi delle proprietà (ipotesi:
+# ocd:rif_votazione, ocd:rif_deputato, dc:type = espressione, sigla del gruppo sul voto).
+PREFIX ocd: <http://dati.camera.it/ocd/>
+SELECT ?p (COUNT(*) AS ?n) (MAX(STR(?o)) AS ?esempio)
+WHERE {
+  ?voto a ocd:voto ;
+        ocd:rif_votazione <http://dati.camera.it/ocd/votazione.rdf/vs19_722_034> ;
+        ?p ?o .
+}
+GROUP BY ?p
+ORDER BY DESC(?n)

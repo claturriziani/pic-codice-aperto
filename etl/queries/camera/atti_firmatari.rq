@@ -1,0 +1,15 @@
+# Camera · firmatari dei progetti di legge XIX (T2.1), 2 di 3: una riga per firmatario (URI del deputato).
+# ?ruolo = ocd:primo_firmatario oppure ocd:altro_firmatario. Stesso filtro per data di presentazione di atti.rq.
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+SELECT ?atto ?ruolo ?firmatario
+WHERE {
+  VALUES ?ruolo { ocd:primo_firmatario ocd:altro_firmatario }
+  ?atto a ocd:atto ;
+        ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> ;
+        dc:date ?data ;
+        ?ruolo ?firmatario .
+  FILTER(STR(?data) >= "{da}" && STR(?data) <= "{a}")
+}
+ORDER BY ?atto ?ruolo ?firmatario
+LIMIT {limit} OFFSET {offset}

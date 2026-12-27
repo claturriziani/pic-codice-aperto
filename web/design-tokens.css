@@ -1,0 +1,210 @@
+/* ==========================================================================
+   Parlamento in chiaro — design tokens (MVP, solo tema chiaro)
+   Design System v3.1 (docs/11_DESIGN_v3.1.md, capitolo 13; A1, D-138): prevale su docs/11_DESIGN.md e sull'addendum v2
+   per gli argomenti che tratta. I nomi precedenti (--bg, --vote-*, --party-*, --seat-neutral) restano come alias dei
+   token v3.1, così i componenti non cambiano nome; i partiti non elencati nel §3.3 tengono il token di prima (D-138 A (a)).
+   ========================================================================== */
+
+/* Font: self-hosted con next/font (src/app/layout.tsx); nessuna importazione da servizi esterni (D-72, punto 3). */
+
+:root {
+  /* --- base neutra (v3.1 §3.1 e §13) --- */
+  --background: oklch(0.962 0.013 86);      /* carta di giornale, ≈ #F4F0E6 */
+  --surface: oklch(0.985 0.006 86);         /* card, finestre, menu, ≈ #FBF9F4 */
+  --ink: oklch(0.18 0.006 60);              /* inchiostro da stampa, ≈ #1A1612 */
+  --gray-1: oklch(0.393 0 0);               /* #444 */
+  --gray-2: oklch(0.528 0 0);               /* #6B6B6B: date, fonti, note (≥ 12 px) */
+  --line: oklch(0.88 0.012 80);             /* ≈ #E0DACD */
+  --line-strong: oklch(0.867 0.005 106);    /* #D4D4D0: input, «assente» */
+  --seat: oklch(0.63 0 0);                  /* seggio neutro, #8A8A8A */
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--background);
+  --secondary: var(--surface);
+  --secondary-foreground: var(--ink);
+  --muted: oklch(0.935 0.014 86);
+  --muted-foreground: var(--gray-2);
+  --accent: oklch(0.935 0.014 86);
+  --accent-foreground: var(--ink);
+  --destructive: oklch(0.53 0.17 32);
+  --destructive-foreground: oklch(1 0 0);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--ink);
+  --overlay: oklch(0.178 0 0 / 0.24);
+  --bg-blur: oklch(0.962 0.013 86 / 0.85);
+  --halftone: radial-gradient(oklch(0.18 0.006 60 / 0.14) 1px, transparent 1.4px);
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.05  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --bg: var(--background);                  /* alias del nome precedente */
+
+  /* --- tipografia (v3.1 §4): Newsreader, Archivo, IBM Plex Mono, self-hosted con next/font (layout.tsx) --- */
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "Archivo", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --fs-display: 44px;
+  --fs-h2: 28px;             /* H2 di sezione (v3.1 §4): 28 mobile, 34 da 768px */
+  --fs-hero-num: 52px;       /* numeri dei KPI (v3.1 §4): 52 mobile, 64 da 768px */
+  --fs-stat: 34px;
+  --fs-body: 16px;           /* corpo Archivo 16/1,6 (v3.1 §4) */
+  --fs-small: 13px;
+  --fs-note: 12px;
+  --fs-home-title: 56px;     /* titolo della home (v3.1 §4, A2): 56 mobile, 88 da 768px, 120 da 1100px */
+  --lh-home-title: 0.95;
+  --fs-sottotitolo: 24px;    /* sottotitolo editoriale (v3.1 §4): 24 mobile, 30 da 768px */
+  --fs-titolo: 60px;         /* h1 delle pagine (.display, v3.1 §4): 60 da 768px; sotto, i corpi mobile di D-172 */
+  --fs-titolo-profilo: 60px; /* nome nella testata del profilo, accanto alla foto: più piccolo su mobile (D-172) */
+  --fs-num-tabella: 17px;    /* numeri nelle tabelle (.tbl td.num) */
+
+  /* --- layout --- */
+  --max: 1200px;
+  --read: 680px;
+  --report: 760px;
+  --gutter: 24px;
+  --section-y: 80px;         /* tra sezioni (v3.1 §5, istruzioni §2): 80 mobile, 96 da 768px */
+  --header-h: 60px;
+
+  /* --- forme --- */
+  --radius-0: 0;
+  --radius: 8px;
+  --radius-pill: 999px;
+
+  /* --- ombre: solo per livelli sovrapposti --- */
+  --shadow-1: 0 1px 2px rgba(17,17,17,.04), 0 1px 1px rgba(17,17,17,.03);
+  --shadow-2: 0 4px 16px oklch(0.178 0 0 / 0.06), 0 1px 3px oklch(0.178 0 0 / 0.05);
+  --shadow-3: 0 16px 48px oklch(0.178 0 0 / 0.1), 0 2px 8px oklch(0.178 0 0 / 0.06);
+  --ombra-stampa: 6px 6px 0 var(--ink);      /* hover delle card (v3.1 §7) */
+
+  /* --- movimento --- */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --t-hover: 200ms;
+  --t-drawer: 300ms;
+  --t-reveal: 700ms;
+  --t-count: 1600ms;
+  --t-ring: 1400ms;
+
+  /* --- lettering del titolo della home (addendum v2, §4): parola per parola, una sola volta --- */
+  --ease-soft: cubic-bezier(.22, .61, .36, 1);  /* curva morbida, senza rimbalzi */
+  --t-word: 900ms;           /* durata per parola */
+  --t-word-stagger: 140ms;   /* distanza tra gli avvii di parole consecutive */
+  --t-word-pause: 240ms;     /* pausa aggiuntiva tra una frase e la successiva (proposta D-73) */
+  --t-seat: var(--t-hover);  /* transizione del colore dei seggi negli emicicli (addendum v2, §9) */
+
+  /* --- apertura della home (D-91, addendum v2 §4): occhiello, titolo riga per riga, sottotitolo; in tutto ~540 ms --- */
+  --t-apertura: 360ms;       /* durata di ogni elemento */
+  --t-apertura-step: 60ms;   /* distanza tra gli avvii di elementi consecutivi */
+  --tracking-label: 0.06em;  /* spaziatura tra le lettere di occhielli e marchio in maiuscolo */
+
+  /* --- bottoni di selezione e marchio (D-119, U4d): stessi angolari del marchio PIC, un solo punto da cambiare --- */
+  --angolare-lato: 10px;       /* lato di ciascun angolare (marchio: 10 su 40 px, come la bozza D-91) */
+  --angolare-spessore: 1px;    /* spessore del tratto */
+  --angolare-distanza: 0px;    /* distanza degli angolari dal bordo (0: sul bordo, come nel marchio; >0 li porta fuori) */
+  --angolare-rientro-bottone: 4px; /* nei bottoni di selezione gli angolari stanno 4 px dentro il bordo, centrati (A2) */
+  --sel-sporgenza: 3px;        /* quanto il bottone selezionato sporge oltre il proprio spazio (ombra piena, nessuno spostamento) */
+  --sel-ombra: 0 6px 16px oklch(0.178 0 0 / 0.22), 0 1px 3px oklch(0.178 0 0 / 0.16);  /* ombra della sovrimpressione */
+  --t-sel: 160ms;              /* durata del cambio di stato dei bottoni di selezione */
+  --tocco-min: 44px;           /* area di tocco minima dei bottoni di selezione */
+  --marchio-fondo: var(--ink); /* quadrante pieno del marchio PIC (D-120), come il bottone selezionato */
+  --marchio-segno: var(--bg);  /* sigla e angolari sul quadrante: 17,6:1 su --ink */
+  --marchio-angolare-rientro: 4px; /* nel quadrante gli angolari stanno 4 px dentro il bordo (sul bordo non si vedrebbero) */
+
+  /* --- dati A: posizione di voto (ordine fisso: fav → ast → contr → assente) --- */
+  /* v3.1 §3.2 e §13 (tabellone d'aula): valori oklch confermati da D-139 con la prova di D-52 sulla carta */
+  --v-fav: oklch(0.56 0.11 170);   /* #118A6E */
+  --v-ast: oklch(0.64 0.12 88);    /* #A9881A */
+  --v-con: oklch(0.53 0.17 32);    /* #C13B2A */
+  --v-ass: var(--line-strong);     /* usare con tratteggio 45° */
+  --vote-favorevole: var(--v-fav);
+  --vote-astenuto: var(--v-ast);   /* ocra scuro distinto dal giallo M5S (D-52) */
+  --vote-contrario: var(--v-con);
+  --vote-assente: var(--v-ass);
+  --vote-diviso: var(--ink);       /* solo contorno */
+
+  /* --- evidenza «Voto diverso dal gruppo» (D-117, U4c): un solo valore da cambiare qui; la tinta ne deriva.
+         Solo sfondo e bordo sinistro della riga, sempre con il badge testuale (addendum v2 §13.10).
+         #A8620F: ΔE2000 17,0 da --vote-astenuto, 19,8 da --vote-contrario, 17,5 da --party-noi-moderati, 22,4 da --coal-m5s;
+         bordo 4,07:1 sulla tinta; testo sulla tinta: --ink 16,2:1, --gray-1 8,3:1, --gray-2 4,56:1. --- */
+  --evidenza-diverso: #A8620F;
+  --evidenza-diverso-tinta: color-mix(in srgb, var(--evidenza-diverso) 8%, var(--surface)); /* 8% dal v3.1 (D-139): con la carta --surface al 12% --gray-2 scendeva a 4,38:1; all'8% 4,61:1 */
+
+  /* --- dati B: coalizioni --- */
+  --coal-cdx: #2A78D6;
+  --coal-csx: #D03B3B;
+  --coal-m5s: #EDA100;
+  --coal-terzo-polo: #9B59B6;
+  --coal-altri: #8A8A8A;
+  --coal-nuovi: #6B6B6B;     /* "Formazioni nate dopo il 2022": usare con tratteggio (D-52) */
+
+  /* --- dati C: partiti (v3.1 §3.3, ordine emiciclo sx → dx). I nomi --party-* sono alias dei token v3.1;
+         --party-azione-iv non è nel §3.3 e tiene il valore di prima (D-73, D-138 A (a)). --- */
+  --p-avs: oklch(0.65 0.15 160);
+  --p-pd: oklch(0.61 0.19 25);
+  --p-m5s: oklch(0.76 0.16 75);
+  --p-iv: oklch(0.7 0.13 355);
+  --p-az: oklch(0.5 0.21 282);
+  --p-nm: oklch(0.67 0.18 42);
+  --p-fi: oklch(0.65 0.14 255);
+  --p-lega: oklch(0.52 0.17 142);
+  --p-fdi: oklch(0.42 0.12 258);
+  --p-misto: oklch(0.63 0 0);
+  --party-avs: var(--p-avs);
+  --party-pd: var(--p-pd);
+  --party-m5s: var(--p-m5s);
+  --party-iv: var(--p-iv);
+  --party-azione-iv: #943854; /* lista unita Azione–Italia Viva 2022-23: approvato dalla redazione il 01/11/2026 (D-73) */
+  --party-azione: var(--p-az);
+  --party-noi-moderati: var(--p-nm);
+  --party-fi: var(--p-fi);
+  --party-lega: var(--p-lega);
+  --party-fdi: var(--p-fdi);
+  --party-altri: var(--p-misto);
+  /* gruppo Misto e Per le Autonomie con un colore proprio, perché in grigio non si vedevano negli emicicli (redazione, 17/11/2026,
+     D-149): malva e marrone, scelti con validate_palette.js contro i partiti degli emicicli sul fondo carta (daltonismo
+     ≥ 8, visione normale ≥ 15, contrasto ≥ 3:1); sempre con il nome accanto (regola 8) */
+  --party-misto: oklch(0.56 0.1 316);
+  --party-autonomie: oklch(0.43 0.1 60);
+
+  /* --- emicicli (addendum v2, §7): base neutra, colore del gruppo solo al passaggio o alla selezione --- */
+  --seat-neutral: var(--seat); /* seggi occupati senza selezione */
+  --seat-vacant: var(--ink); /* solo contorno, senza riempimento */
+
+  /* --- "Tutti." (addendum v2, §5): gradiente dentro le lettere, colori dei gruppi in ordine di emiciclo.
+         Nessun valore quantitativo; fermo con movimento ridotto. Solo per questa parola. --- */
+  --gradient-tutti: linear-gradient(90deg, var(--party-avs), var(--party-pd), var(--party-m5s), var(--party-iv),
+    var(--party-azione), var(--party-noi-moderati), var(--party-fi), var(--party-lega), var(--party-fdi));
+
+  /* --- sequenziale (heatmap): una sola tinta --- */
+  --seq-100: #EDEDEA;
+  --seq-300: #B9B9B4;
+  --seq-500: #7A7A75;
+  --seq-700: #3D3D3A;
+  --seq-900: var(--ink);
+}
+
+/* corpi su mobile (D-172, richiesta della redazione del 27/11/2026): più piccoli del v3.1 §4 perché nomi e titoli lunghi
+   restino interi a 375 px. I campi di testo restano a 16 px (sotto, iOS ingrandisce la pagina al tocco). */
+@media (max-width: 767px) {
+  :root {
+    --fs-body: 15px; --fs-home-title: 48px; --fs-h2: 24px; --fs-hero-num: 44px; --fs-sottotitolo: 20px; --fs-stat: 28px;
+    --fs-titolo: 32px; --fs-titolo-profilo: clamp(24px, 7.6vw, 30px); --fs-num-tabella: 15px;
+  }
+}
+
+@media (min-width: 768px) {
+  :root { --fs-home-title: 88px; --fs-h2: 34px; --fs-hero-num: 64px; --fs-sottotitolo: 30px; --section-y: 96px; }
+}
+
+@media (min-width: 1100px) {
+  :root { --fs-home-title: 120px; }
+}
+
+@media (max-width: 720px) {
+  :root { --gutter: 16px; --fs-display: 34px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-reveal: 0ms; --t-count: 0ms; --t-ring: 0ms; --t-drawer: 0ms; --t-word: 0ms; --t-word-stagger: 0ms; --t-word-pause: 0ms; --t-seat: 0ms; --t-apertura: 0ms; --t-apertura-step: 0ms; --t-sel: 0ms; }
+}

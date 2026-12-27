@@ -1,0 +1,20 @@
+# Camera · data e luogo di nascita dei deputati XIX. Non stanno sul deputato (d<id>_19) ma sulla
+# persona (p<id>), collegata tramite lo stesso mandato; la nascita è un nodo bio:Birth con bio:date
+# (AAAAMMGG) e ocd:rif_luogo. Validata il 2026-10-19.
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX bio: <http://purl.org/vocab/bio/0.1/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+SELECT DISTINCT ?deputato ?persona ?dataNascita ?luogoNascita
+WHERE {
+  ?deputato a ocd:deputato ;
+            ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> ;
+            ocd:rif_mandatoCamera ?mandato .
+  ?persona a foaf:Person ; ocd:rif_mandatoCamera ?mandato .
+  OPTIONAL {
+    ?persona bio:Birth ?b .
+    OPTIONAL { ?b bio:date ?dataNascita }
+    OPTIONAL { ?b ocd:rif_luogo ?l . ?l dc:title ?luogoNascita }
+  }
+}
+ORDER BY ?deputato

@@ -1,0 +1,13 @@
+# Camera · numero di votazioni e di voti individuali per anno (eseguire una volta per anno,
+# {anno} = 2022..2026). Atteso da dump/Openpolis: ~20.000 votazioni e ~8 M voti in tutta la XIX.
+# Se va in timeout: dividere per mese con FILTER(STRSTARTS(?data, "{anno}MM")).
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+SELECT (COUNT(DISTINCT ?votazione) AS ?votazioni) (COUNT(DISTINCT ?voto) AS ?voti)
+WHERE {
+  ?votazione a ocd:votazione ;
+             ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> ;
+             dc:date ?data .
+  FILTER(STRSTARTS(STR(?data), "{anno}"))
+  OPTIONAL { ?voto a ocd:voto ; ocd:rif_votazione ?votazione . }
+}

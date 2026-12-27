@@ -1,0 +1,12 @@
+# Senato · denominazioni dei gruppi attivi nella XIX, con validità (un gruppo cambia nome nel tempo).
+PREFIX osr: <http://dati.senato.it/osr/>
+PREFIX ocd: <http://dati.camera.it/ocd/>
+SELECT DISTINCT ?gruppo ?titolo ?titoloBreve ?inizio ?fine
+WHERE {
+  ?gruppo a ocd:gruppoParlamentare ; osr:denominazione ?d .
+  ?d osr:titolo ?titolo ; osr:inizio ?inizio .
+  OPTIONAL { ?d osr:titoloBreve ?titoloBreve }
+  OPTIONAL { ?d osr:fine ?fine }
+  ?a osr:gruppo ?gruppo ; osr:legislatura 19 .
+}
+ORDER BY ?gruppo ?inizio

@@ -1,0 +1,15 @@
+# Senato · denominazioni delle commissioni con almeno un'afferenza nella XIX, con validità.
+# osr:titolo direttamente sulla commissione elenca tutti i titoli storici senza date: usare questi
+# nodi osr:denominazione (come per i gruppi), con osr:titoloBreve (es. "Giustizia").
+# Validata il 2026-10-19: 110 denominazioni di 49 commissioni, una sola valida nella XIX per commissione.
+PREFIX osr: <http://dati.senato.it/osr/>
+SELECT DISTINCT ?commissione ?titolo ?titoloBreve ?categoria ?inizio ?fine
+WHERE {
+  ?a osr:legislatura 19 ; osr:commissione ?commissione .
+  ?commissione osr:denominazione ?d .
+  ?d osr:titolo ?titolo ; osr:inizio ?inizio .
+  OPTIONAL { ?d osr:titoloBreve ?titoloBreve }
+  OPTIONAL { ?d osr:fine ?fine }
+  OPTIONAL { ?commissione osr:categoriaCommissione ?categoria }
+}
+ORDER BY ?commissione ?inizio

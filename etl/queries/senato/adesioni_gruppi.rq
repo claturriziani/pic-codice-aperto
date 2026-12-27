@@ -1,0 +1,14 @@
+# Senato · adesioni ai gruppi nella XIX, con date e carica nel gruppo.
+# Un cambio di carica (Membro -> Presidente) crea una nuova adesione allo STESSO gruppo:
+# l'ETL deve fondere le adesioni contigue allo stesso gruppo. Nodi duplicati identici: DISTINCT.
+# Nessuna informazione sulle componenti del Misto.
+PREFIX osr: <http://dati.senato.it/osr/>
+PREFIX ocd: <http://dati.camera.it/ocd/>
+SELECT DISTINCT ?senatore ?gruppo ?inizio ?fine ?carica
+WHERE {
+  ?senatore a osr:Senatore ; ocd:aderisce ?a .
+  ?a osr:legislatura 19 ; osr:gruppo ?gruppo ; osr:inizio ?inizio .
+  OPTIONAL { ?a osr:fine ?fine }
+  OPTIONAL { ?a osr:carica ?carica }
+}
+ORDER BY ?senatore ?inizio

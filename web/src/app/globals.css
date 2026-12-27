@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/* Font self-hosted (next/font): le variabili --font-* prendono il posto dei nomi di famiglia dei token */
+:root {
+  --serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --sans: var(--font-archivo), -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+/* Tailwind sui token: nessun valore hardcoded */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-gray-1: var(--gray-1);
+  --color-gray-2: var(--gray-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-favorevole: var(--vote-favorevole);
+  --color-astenuto: var(--vote-astenuto);
+  --color-contrario: var(--vote-contrario);
+  --color-assente: var(--vote-assente);
+  --font-serif: var(--serif);
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+  --radius-token: var(--radius);
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
+  --shadow-3: var(--shadow-3);
+}
+
+/* v3.1 §1.1 e §6: carta di giornale con la grana (--grain), nessuno scorrimento orizzontale */
+/* Grana della carta (--grain) in uno strato fisso a tutta finestra sotto il contenuto, non come sfondo del body (S5-03):
+   un'immagine di sfondo grande quanto la finestra non è un candidato «LCP» per Chrome e Lighthouse, quella del body e
+   dell'header lo erano e spostavano la misura a 3,5-4,4 s in mobile. L'header ha la sua grana (GranaCarta.tsx). */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background-image: var(--grain); pointer-events: none; }
+body { background-color: var(--background); color: var(--ink); font-family: var(--sans); font-size: var(--fs-body); line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+/* iOS non deve ingrandire da sé il testo delle tabelle scorrevoli (D-172) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* a capo tra le parole; una parola si spezza solo se da sola non entra nella riga (D-172; prima overflow-wrap: anywhere) */
+h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; text-wrap: balance; overflow-wrap: break-word; }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 3px; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+
+.skip-link { position: absolute; left: var(--gutter); top: -100px; z-index: 100; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: var(--radius); }
+.skip-link:focus { top: 8px; }
+
+.contenitore { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

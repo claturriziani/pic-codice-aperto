@@ -1,0 +1,23 @@
+# Senato · senatori con mandato al Senato nella XIX (elettivi, subentrati, a vita, di diritto).
+# ATTENZIONE: filtrare per tipo ocd:mandatoSenato. osr:mandato con legislatura 19 include anche
+# 42 mandati Camera di ex senatori (oggi deputati). Triple duplicate: usare DISTINCT.
+# 2026-10-19: aggiunto osr:cittaNascita.
+# Atteso (2026-10-18): 212 mandati / 212 persone. Date tipizzate xsd:date: confrontare con STR().
+PREFIX osr: <http://dati.senato.it/osr/>
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+SELECT DISTINCT ?senatore ?nome ?cognome ?genere ?dataNascita ?cittaNascita ?foto ?mandato ?inizio ?fine ?tipoMandato ?tipoFine ?tipoElezione ?regione
+WHERE {
+  ?senatore a osr:Senatore ; foaf:firstName ?nome ; foaf:lastName ?cognome ; osr:mandato ?mandato .
+  ?mandato a ocd:mandatoSenato ; osr:legislatura 19 ; osr:inizio ?inizio .
+  OPTIONAL { ?senatore foaf:gender ?genere }
+  OPTIONAL { ?senatore osr:dataNascita ?dataNascita }
+  OPTIONAL { ?senatore osr:cittaNascita ?cittaNascita }
+  OPTIONAL { ?senatore foaf:depiction ?foto }
+  OPTIONAL { ?mandato osr:fine ?fine }
+  OPTIONAL { ?mandato osr:tipoMandato ?tipoMandato }
+  OPTIONAL { ?mandato osr:tipoFineMandato ?tipoFine }
+  OPTIONAL { ?mandato osr:tipoElezione ?tipoElezione }
+  OPTIONAL { ?mandato osr:regioneElezione ?regione }
+}
+ORDER BY ?senatore ?inizio

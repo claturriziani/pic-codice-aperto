@@ -1,0 +1,13 @@
+# Camera · adesioni dei deputati ai gruppi XIX con date (nodi blank nel dump: solo SPARQL).
+# Proprietà dell'adesione (validate il 2026-10-18): ocd:rif_gruppoParlamentare, ocd:startDate, ocd:endDate.
+PREFIX ocd: <http://dati.camera.it/ocd/>
+SELECT DISTINCT ?deputato ?gruppo ?inizio ?fine
+WHERE {
+  ?deputato a ocd:deputato ;
+            ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> ;
+            ocd:aderisce ?a .
+  ?a ocd:rif_gruppoParlamentare ?gruppo .
+  OPTIONAL { ?a ocd:startDate ?inizio }
+  OPTIONAL { ?a ocd:endDate ?fine }
+}
+ORDER BY ?deputato ?inizio

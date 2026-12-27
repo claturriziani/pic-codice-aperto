@@ -1,0 +1,24 @@
+[project]
+name = "chimirappresenta-etl"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.5.6",
+    "httpx>=0.28.1",
+    "pandas>=3.0.6",
+    "pyarrow>=26.0.0",
+    "pydantic>=2.14.2",
+    "python-dotenv>=1.2.4",
+    "tenacity>=9.2.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["etl/tests"]
+pythonpath = ["etl"]
+markers = ["network: test che chiamano gli endpoint reali (SPARQL, Openpolis); esclusi di default, si lanciano con -m network"]
+addopts = '-m "not network"'

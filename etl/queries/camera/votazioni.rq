@@ -1,0 +1,32 @@
+# Camera · metadati e totali delle votazioni XIX per intervallo di date ({da}, {a} in AAAAMMGG).
+# Proprietà confermate dal dump votazione-19 (2026-10-18). dc:date è una stringa AAAAMMGG.
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?votazione ?data ?seduta ?identificativo ?titolo ?descrizione ?tipo ?presenti ?votanti
+       ?favorevoli ?contrari ?astenuti ?maggioranza ?approvato ?finale ?fiducia ?segreta ?atto ?aic ?presidente
+WHERE {
+  ?votazione a ocd:votazione ;
+             ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> ;
+             dc:date ?data .
+  FILTER(STR(?data) >= "{da}" && STR(?data) <= "{a}")
+  OPTIONAL { ?votazione ocd:rif_seduta ?seduta }
+  OPTIONAL { ?votazione dc:identifier ?identificativo }
+  OPTIONAL { ?votazione dc:title ?titolo }
+  OPTIONAL { ?votazione dc:description ?descrizione }
+  OPTIONAL { ?votazione dc:type ?tipo }
+  OPTIONAL { ?votazione ocd:presenti ?presenti }
+  OPTIONAL { ?votazione ocd:votanti ?votanti }
+  OPTIONAL { ?votazione ocd:favorevoli ?favorevoli }
+  OPTIONAL { ?votazione ocd:contrari ?contrari }
+  OPTIONAL { ?votazione ocd:astenuti ?astenuti }
+  OPTIONAL { ?votazione ocd:maggioranza ?maggioranza }
+  OPTIONAL { ?votazione ocd:approvato ?approvato }
+  OPTIONAL { ?votazione ocd:votazioneFinale ?finale }
+  OPTIONAL { ?votazione ocd:richiestaFiducia ?fiducia }
+  OPTIONAL { ?votazione ocd:votazioneSegreta ?segreta }
+  OPTIONAL { ?votazione ocd:rif_attoCamera ?atto }
+  OPTIONAL { ?votazione ocd:rif_aic ?aic }
+  OPTIONAL { ?votazione ocd:presiedutaDa ?presidente }
+}
+ORDER BY ?data ?votazione

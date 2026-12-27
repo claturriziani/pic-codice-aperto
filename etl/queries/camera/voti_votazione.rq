@@ -1,0 +1,18 @@
+# Camera · voti individuali di una singola votazione, dato l'URI ({votazione}). Serve per le
+# votazioni con namespace intra (vs19_376_012), che non sono ocd:votazione e quindi non escono da
+# voti_individuali.rq, e per dimezzare un blocco fino alla singola votazione (D-20).
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+SELECT DISTINCT ?votazione ?deputato ?espressione ?nota ?sigla ?gruppo ?componente
+WHERE {
+  BIND(<{votazione}> AS ?votazione)
+  ?voto a ocd:voto ;
+        ocd:rif_votazione <{votazione}> ;
+        ocd:rif_deputato ?deputato ;
+        dc:type ?espressione .
+  OPTIONAL { ?voto dc:description ?nota }
+  OPTIONAL { ?voto ocd:siglaGruppo ?sigla }
+  OPTIONAL { ?voto ocd:rif_gruppoParlamentare ?gruppo }
+  OPTIONAL { ?voto ocd:rif_componente ?componente }
+}
+ORDER BY ?deputato

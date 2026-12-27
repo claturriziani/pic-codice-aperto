@@ -1,0 +1,13 @@
+# Mozioni della XIX (atti di indirizzo, dc:type "MOZIONE"): numero, titolo, primo firmatario, link al testo (S2-06, D-70)
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+SELECT DISTINCT ?aic ?identificativo ?titolo ?primo_firmatario ?creatore ?testo WHERE {
+  ?aic a ocd:aic ; ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> ; dc:type ?tipo .
+  FILTER(str(?tipo) = "MOZIONE")
+  OPTIONAL { ?aic dc:identifier ?identificativo }
+  OPTIONAL { ?aic dc:title ?titolo }
+  OPTIONAL { ?aic ocd:primo_firmatario ?primo_firmatario }
+  OPTIONAL { ?aic dc:creator ?creatore }
+  OPTIONAL { ?aic dcterms:isReferencedBy ?testo }
+} ORDER BY ?aic ?primo_firmatario ?testo

@@ -1,0 +1,25 @@
+# Senato · metadati e totali ufficiali delle votazioni in aula della XIX (8.400 al 2026-10-18).
+# Data dalla seduta (la votazione non ha data propria). Tipo di votazione tecnico in osr:tipoVotazione
+# (elettronica, nominale con appello, segreta, verifica numero legale, controprova); il tipo
+# "politico" (finale, fiducia, emendamento, odg, mozione) si ricava solo dal testo di rdfs:label.
+# Sotto il tetto di 10.000 righe solo finché le votazioni sono < 10.000: in produzione per anno.
+PREFIX osr: <http://dati.senato.it/osr/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?votazione ?seduta ?numeroSeduta ?data ?numero ?label ?tipoVotazione ?esito
+       ?presenti ?votanti ?favorevoli ?contrari ?astenuti ?maggioranza ?numeroLegale ?congedoMissione
+WHERE {
+  ?votazione a osr:Votazione ; osr:legislatura 19 ; osr:seduta ?seduta ; osr:numero ?numero ;
+             rdfs:label ?label ; osr:tipoVotazione ?tipoVotazione .
+  ?seduta osr:dataSeduta ?data ; osr:numeroSeduta ?numeroSeduta .
+  FILTER(STR(?data) >= "{da}" && STR(?data) <= "{a}")
+  OPTIONAL { ?votazione osr:esito ?esito }
+  OPTIONAL { ?votazione osr:presenti ?presenti }
+  OPTIONAL { ?votazione osr:votanti ?votanti }
+  OPTIONAL { ?votazione osr:favorevoli ?favorevoli }
+  OPTIONAL { ?votazione osr:contrari ?contrari }
+  OPTIONAL { ?votazione osr:astenuti ?astenuti }
+  OPTIONAL { ?votazione osr:maggioranza ?maggioranza }
+  OPTIONAL { ?votazione osr:numeroLegale ?numeroLegale }
+  OPTIONAL { ?votazione osr:congedoMissione ?congedoMissione }
+}
+ORDER BY ?data ?votazione

@@ -1,0 +1,14 @@
+# Senato · collegamento votazione -> atto via osr:oggetto (OggettoTrattazione) -> osr:relativoA.
+# Una votazione può essere collegata a più atti (esame congiunto). 7.886 votazioni su 8.400 hanno
+# un oggetto; il target è un osr:Ddl (fase, es. ddl/60059) o un osr:Documento (mozioni, risoluzioni, Doc.).
+PREFIX osr: <http://dati.senato.it/osr/>
+SELECT DISTINCT ?votazione ?atto ?classe
+WHERE {
+  ?votazione a osr:Votazione ; osr:legislatura 19 ; osr:oggetto ?o ; osr:seduta ?s .
+  ?s osr:dataSeduta ?data .
+  ?o osr:relativoA ?atto .
+  ?atto a ?classe .
+  FILTER(?classe = osr:Ddl || ?classe = osr:Documento)
+  FILTER(STR(?data) >= "{da}" && STR(?data) <= "{a}")
+}
+ORDER BY ?votazione ?atto

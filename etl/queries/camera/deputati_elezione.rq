@@ -1,0 +1,19 @@
+# Camera · elezione dei deputati XIX (dal mandato, ocd:rif_elezione): sistema (ocd:tipoElezione),
+# collegio plurinominale (dc:coverage), collegio uninominale (dct:spatial), descrizione (rdfs:label).
+# Validata il 2026-10-19.
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX dct: <http://purl.org/dc/terms/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?mandato ?elezione ?tipoElezione ?plurinominale ?uninominale ?etichetta
+WHERE {
+  ?deputato a ocd:deputato ;
+            ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> ;
+            ocd:rif_mandatoCamera ?mandato .
+  ?mandato ocd:rif_elezione ?elezione .
+  OPTIONAL { ?elezione ocd:tipoElezione ?tipoElezione }
+  OPTIONAL { ?elezione dc:coverage ?plurinominale }
+  OPTIONAL { ?elezione dct:spatial ?uninominale }
+  OPTIONAL { ?elezione rdfs:label ?etichetta }
+}
+ORDER BY ?mandato

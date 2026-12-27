@@ -1,0 +1,5 @@
+PREFIX osr: <http://dati.senato.it/osr/>
+SELECT ?d ?numeroRomano ?numeroDoc ?tipoDoc ?titolo WHERE {
+  ?d a osr:Documento ; osr:legislatura ?leg . FILTER(str(?leg) = "19")
+  OPTIONAL { ?d osr:numeroRomano ?numeroRomano } OPTIONAL { ?d osr:numeroDoc ?numeroDoc }
+  OPTIONAL { ?d osr:tipoDoc ?tipoDoc } OPTIONAL { ?d osr:titolo ?titolo } } ORDER BY ?d LIMIT {limit} OFFSET {offset}

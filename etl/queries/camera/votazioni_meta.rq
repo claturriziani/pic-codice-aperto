@@ -1,0 +1,21 @@
+# Camera · votazioni XIX per intervallo di date, parte 1 di 2: identità e classificazione (T1.7).
+# La versione con 19 OPTIONAL (votazioni.rq) va in 504 sui mesi pieni: i metadati sono divisi
+# in due query leggere. {da}, {a} = date AAAAMMGG (dc:date è una stringa AAAAMMGG).
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+SELECT DISTINCT ?votazione ?data ?seduta ?tipo ?finale ?fiducia ?segreta ?approvato ?titolo ?descrizione
+WHERE {
+  ?votazione a ocd:votazione ;
+             ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> ;
+             dc:date ?data .
+  FILTER(STR(?data) >= "{da}" && STR(?data) <= "{a}")
+  OPTIONAL { ?votazione ocd:rif_seduta ?seduta }
+  OPTIONAL { ?votazione dc:type ?tipo }
+  OPTIONAL { ?votazione ocd:votazioneFinale ?finale }
+  OPTIONAL { ?votazione ocd:richiestaFiducia ?fiducia }
+  OPTIONAL { ?votazione ocd:votazioneSegreta ?segreta }
+  OPTIONAL { ?votazione ocd:approvato ?approvato }
+  OPTIONAL { ?votazione dc:title ?titolo }
+  OPTIONAL { ?votazione dc:description ?descrizione }
+}
+ORDER BY ?votazione

@@ -1,0 +1,29 @@
+# Camera · membri del governo nella XIX (ocd:membroGoverno), parlamentari e non, con persona,
+# nome, data di nascita, organo e date. ocd:incaricoGovernativo è vuoto nella XIX: il ruolo si
+# legge da rdfs:label ("Ministro della Difesa (23.10.2022)", "Sottosegretario di Stato per ...").
+# Gli incarichi si agganciano solo a persone già in `persona`: deputati via p<id>; senatori via
+# nome + data di nascita o, se la Camera non ha la data di nascita (frequente per i senatori), via
+# il mandato Senato XIX (ocd:rif_mandatoSenato ms19_...) e il cognome. Validata il 2026-10-19: 110 righe.
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+PREFIX bio: <http://purl.org/vocab/bio/0.1/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?membro ?persona ?nome ?cognome ?dataNascita ?etichetta ?organo ?nomeOrgano ?inizio ?fine ?mandatoSenato19
+WHERE {
+  ?membro a ocd:membroGoverno ;
+          ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> ;
+          ocd:rif_persona ?persona .
+  OPTIONAL { ?membro rdfs:label ?etichetta }
+  OPTIONAL { ?membro ocd:rif_organoGoverno ?organo . OPTIONAL { ?organo dc:title ?nomeOrgano } }
+  OPTIONAL { ?membro ocd:startDate ?inizio }
+  OPTIONAL { ?membro ocd:endDate ?fine }
+  OPTIONAL { ?persona foaf:firstName ?nome }
+  OPTIONAL { ?persona foaf:surname ?cognome }
+  OPTIONAL { ?persona bio:Birth ?b . ?b bio:date ?dataNascita }
+  OPTIONAL {
+    ?persona ocd:rif_mandatoSenato ?mandatoSenato19 .
+    FILTER(STRSTARTS(STR(?mandatoSenato19), "http://dati.camera.it/ocd/mandatoSenato.rdf/ms19_"))
+  }
+}
+ORDER BY ?membro

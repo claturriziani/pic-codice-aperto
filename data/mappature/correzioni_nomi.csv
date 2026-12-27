@@ -1,0 +1,11 @@
+persona_id,campo,valore_fonte,valore_corretto,fonte,note
+alessandro-urzi,cognome,URZI',Urzì,https://it.wikipedia.org/wiki/Alessandro_Urzì,"Camera. Wikipedia: nato a Bolzano il 7 maggio 1966, come nei dati Camera"
+anastasio-carra,cognome,CARRA',Carrà,https://it.wikipedia.org/wiki/Anastasio_Carrà,"Camera. Wikipedia: nato a Motta Sant'Anastasia il 30 marzo 1964, come nei dati Camera"
+antonino-germana,cognome,Germana',Germanà,https://it.wikipedia.org/wiki/Antonino_Salvatore_Germanà,"Senato. Wikipedia: Antonino Salvatore Germanà, nato a Messina il 12 aprile 1976, come nei dati Senato; anche la Camera (persona p302909) lo collega a DBpedia Antonino_Salvatore_Germanà"
+daniela-garnero-santanche,cognome,Garnero Santanche',Garnero Santanchè,https://it.wikipedia.org/wiki/Daniela_Santanchè,"Senato. Wikipedia: nata a Cuneo il 7 aprile 1961, come nei dati Senato"
+elisa-scutella,cognome,SCUTELLA',Scutellà,https://it.wikipedia.org/wiki/Elisa_Scutellà,"Camera. Wikipedia: nata a Genova il 31 ottobre 1987, come nei dati Camera"
+gianfranco-micciche,cognome,Micciche',Miccichè,https://it.wikipedia.org/wiki/Gianfranco_Miccichè,"Senato. Wikipedia: nato a Palermo il 1º aprile 1954, come nei dati Senato"
+giorgio-mule,cognome,MULE',Mulè,https://it.wikipedia.org/wiki/Giorgio_Mulè,"Camera. Wikipedia: nato a Caltanissetta il 25 aprile 1968, come nei dati Camera"
+maria-cristina-cantu,cognome,Cantu',Cantù,https://it.wikipedia.org/wiki/Maria_Cristina_Cantù,"Senato. Wikipedia: nata a Varese il 21 dicembre 1964, come nei dati Senato"
+nicola-care,cognome,CARE',Carè,https://it.wikipedia.org/wiki/Nicola_Carè,"Camera. Wikipedia: nato a Guardavalle il 31 luglio 1960, come nei dati Camera"
+simona-bonafe,cognome,BONAFE',Bonafè,https://it.wikipedia.org/wiki/Simona_Bonafè,"Camera. Grafia decisa dalla redazione il 2026-10-19: Bonafè (it.wikipedia e stampa italiana; 'Bonafé' viene da en.wikipedia/DBpedia, a cui punta il collegamento owl:sameAs della Camera). Nata a Varese il 12 luglio 1973, come nei dati Camera"

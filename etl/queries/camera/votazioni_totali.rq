@@ -1,0 +1,20 @@
+# Camera · votazioni XIX per intervallo di date, parte 2 di 2: totali ufficiali e collegamenti (T1.7).
+# {da}, {a} = date AAAAMMGG. Un atto collegato in più moltiplica le righe: si raccolgono in Python.
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+SELECT DISTINCT ?votazione ?presenti ?votanti ?favorevoli ?contrari ?astenuti ?maggioranza ?atto ?aic
+WHERE {
+  ?votazione a ocd:votazione ;
+             ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> ;
+             dc:date ?data .
+  FILTER(STR(?data) >= "{da}" && STR(?data) <= "{a}")
+  OPTIONAL { ?votazione ocd:presenti ?presenti }
+  OPTIONAL { ?votazione ocd:votanti ?votanti }
+  OPTIONAL { ?votazione ocd:favorevoli ?favorevoli }
+  OPTIONAL { ?votazione ocd:contrari ?contrari }
+  OPTIONAL { ?votazione ocd:astenuti ?astenuti }
+  OPTIONAL { ?votazione ocd:maggioranza ?maggioranza }
+  OPTIONAL { ?votazione ocd:rif_attoCamera ?atto }
+  OPTIONAL { ?votazione ocd:rif_aic ?aic }
+}
+ORDER BY ?votazione

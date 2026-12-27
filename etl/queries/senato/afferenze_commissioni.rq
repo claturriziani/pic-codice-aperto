@@ -1,0 +1,12 @@
+# Senato · appartenenza alle commissioni nella XIX, con date e carica (Membro, Presidente,
+# Vicepresidente, Segretario). Il titolo della commissione non è storicizzato per legislatura:
+# osr:titolo ha tutti i titoli storici; quello valido si prende da commissioni_denominazioni.rq.
+PREFIX osr: <http://dati.senato.it/osr/>
+SELECT DISTINCT ?senatore ?commissione ?inizio ?fine ?carica
+WHERE {
+  ?senatore a osr:Senatore ; osr:afferisce ?a .
+  ?a osr:legislatura 19 ; osr:commissione ?commissione ; osr:inizio ?inizio .
+  OPTIONAL { ?a osr:fine ?fine }
+  OPTIONAL { ?a osr:carica ?carica }
+}
+ORDER BY ?senatore ?inizio

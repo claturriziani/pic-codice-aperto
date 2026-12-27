@@ -1,0 +1,78 @@
+# Test dopo ogni push che tocca mappature, ETL o test, sui runner di GitHub. Parte 1: test senza dati caricati.
+# Parte 2: sul database dell'ultimo run (cache di Actions) rifà i passi derivati con mappature e codice del push,
+# poi lancia tutti i test, compresi quelli sui dati caricati.
+name: Test mappature
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/mappature/**"
+      - "etl/**"
+      - "db/schema.sql"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/test-mappature.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-mappature-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  TZ: Europe/Rome
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      # alcuni test leggono le risposte SPARQL in cache (data/raw): stessa cache del run notturno, stessi percorsi
+      # (la cache si ritrova solo con l'elenco completo); database ed export si tolgono subito dopo
+      - name: Stato dell'ultimo run (cache di Actions)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/chimirappresenta.duckdb
+            data/raw/camera
+            data/raw/senato
+            data/raw/openpolis
+            data/processed/open
+            data/processed/qa
+            data/stato
+          key: stato-pipeline-test-${{ github.run_id }}
+          restore-keys: stato-pipeline-
+      - name: Solo la cache delle risposte (database dell'ultima notte messo da parte)
+        id: db
+        run: |
+          mkdir -p "$RUNNER_TEMP/notte"
+          if [ -f data/chimirappresenta.duckdb ]; then
+            mv data/chimirappresenta.duckdb "$RUNNER_TEMP/notte/"
+            # voti in Parquet scritti dallo step votazioni (data/processed/open/voti): servono all'export della parte 2
+            if [ -d data/processed ]; then mv data/processed "$RUNNER_TEMP/notte/processed"; fi
+            echo "presente=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "presente=false" >> "$GITHUB_OUTPUT"
+          fi
+          rm -rf data/processed data/stato
+          du -sh data/raw/* "$RUNNER_TEMP/notte"/* 2>/dev/null || true
+      - name: Test essenziali (senza dati caricati)
+        run: uv run --frozen pytest etl/tests -q -rf -p no:cacheprovider
+      - name: Passi derivati sul database dell'ultima notte (atti … export), con mappature e codice del push
+        if: steps.db.outputs.presente == 'true'
+        env:
+          WAF_MAX_PAUSE: "0"
+          SPARQL_MAX_RETRIES: "3"
+        run: |
+          mv "$RUNNER_TEMP/notte/chimirappresenta.duckdb" data/
+          rm -rf data/processed && if [ -d "$RUNNER_TEMP/notte/processed" ]; then mv "$RUNNER_TEMP/notte/processed" data/processed; fi
+          uv run --frozen etl/passi_derivati.py
+      - name: Tutti i test, compresi quelli sui dati caricati
+        if: steps.db.outputs.presente == 'true'
+        run: env -u WAF_MAX_PAUSE -u SPARQL_MAX_RETRIES uv run --frozen pytest etl/tests -q -rf -p no:cacheprovider

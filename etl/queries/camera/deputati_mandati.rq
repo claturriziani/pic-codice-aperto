@@ -1,0 +1,18 @@
+# Camera · deputati XIX con mandato (inizio/fine, motivo di fine), foto e dati anagrafici.
+# Dal dump: 415 deputati, mandato mc19_<id>_<AAAAMMGG>. Proprietà del mandato (validate il 2026-10-18):
+# ocd:startDate, ocd:endDate, ocd:motivoTermine.
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+SELECT DISTINCT ?deputato ?nome ?cognome ?genere ?foto ?mandato ?inizio ?fine ?motivoFine
+WHERE {
+  ?deputato a ocd:deputato ;
+            ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> ;
+            foaf:firstName ?nome ; foaf:surname ?cognome ;
+            ocd:rif_mandatoCamera ?mandato .
+  OPTIONAL { ?deputato foaf:gender ?genere }
+  OPTIONAL { ?deputato foaf:depiction ?foto }
+  OPTIONAL { ?mandato ocd:startDate ?inizio }
+  OPTIONAL { ?mandato ocd:endDate ?fine }
+  OPTIONAL { ?mandato ocd:motivoTermine ?motivoFine }
+}
+ORDER BY ?deputato

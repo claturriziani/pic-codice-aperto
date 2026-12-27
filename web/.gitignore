@@ -1,0 +1,10 @@
+# generati da scripts/sync-tokens.mjs a partire da design-tokens.css
+src/app/tokens.generated.css
+src/lib/tokens.generated.json
+# build e test
+.next/
+.test-build*/
+.prova-produzione/
+out/
+next-env.d.ts
+*.tsbuildinfo

@@ -1,0 +1,43 @@
+# Mappature editoriali
+
+File compilati e revisionati a mano. Sono la **fonte di verità umana**: l'ETL li legge e non li modifica mai.
+
+| File | Contenuto | Compilato da |
+|---|---|---|
+| `temi.csv` | 10 macrotemi (12 fino al 03/11/2026: fusione di D-76) | la redazione (approvazione T1.9; fusione D-76 del 03/11/2026) |
+| `governi.csv` | Governi della XIX legislatura, con date | la redazione |
+| `coalizioni.csv` | Coalizioni elettorali 2022 e maggioranza/opposizione | la redazione |
+| `partiti.csv` | Partiti e coalizione 2022: solo le formazioni che compaiono come gruppo o componente (D-40, D-49), con `gruppo_proprio`, `prima_comparsa` e `fonte_uri`. Colori da definire in T2.9. Colonna `nome_breve` (D-87): nome per le intestazioni strette del sito; vuota = il sito usa `nome` (oggi nessuno). Nel sito partiti e gruppi sono in ordine alfabetico del nome breve (D-89) | Bozza di Claude Code (T1.10), approvata dalla redazione il 2026-10-21; `nome_breve` della redazione, 2026-11-05; `scn` = «Sud chiama Nord» (redazione, 2026-11-05, D-89); `azione-iv` = «Azione – Italia Viva» (redazione, 2026-11-19, D-157) |
+| `gruppi_nomi_brevi.csv` | Nome breve di ogni gruppo parlamentare per le intestazioni strette del sito (D-87): `gruppo_id`, `nome_ufficiale` (per controllo), `nome_breve`, `stato`. Un file a parte perché `gruppi_partiti.csv` ha più righe per lo stesso gruppo (componenti e periodi) | Proposta di Claude Code (T3.2f). Dal 2026-11-05 (D-89, decisione della redazione) **non usata**: il nome breve di un gruppo è la sua sigla ufficiale, `gruppo.sigla` nel database, letta dalle fonti già caricate (Camera: sigla del gruppo nello SPARQL di dati.camera.it, `gruppoParlamentare.rdf`; Senato: `titoloBreve` del gruppo nello SPARQL di dati.senato.it; denominazione più recente nella XIX). Tutti i 19 gruppi hanno la sigla (`stato = non usata: sigla ufficiale`); una riga si usa, con `stato = proposta, da approvare dalla redazione`, solo per un gruppo senza sigla nella fonte |
+| `gruppi_nomi_brevi_2022.csv` | Nomi brevi leggibili dei **nomi storici** dei gruppi (D-104, D-106): `gruppo_id`, `ramo`, `denominazione` (nome ufficiale in vigore alla data, come in `gruppi/<id>.json → denominazioni_alla_data`), `sigla` (vuota alla Camera: nessuna sigla storica nella fonte), `nome_breve`, `stato`, `criterio`. L'export lo legge per i periodi diversi dal nome di oggi (stesso gruppo e stessa denominazione); per il nome di oggi vale `gruppi_nomi_brevi.csv` | Proposta di Claude Code (U2b), approvata dalla redazione l'08/11/2026 (D-106); bozza in `archivio/`. Tre righe aggiunte il 09/11/2026 dalla bozza di U3 (`camera_gr4152` «Noi Moderati» per il nome lungo; `camera_gr4211` e `senato_gr91` «Italia Viva – Il Centro»), approvate dalla redazione (D-110), task U4 |
+| `partiti_governo.csv` | Maggioranza/opposizione nel tempo, ogni riga con `fonte_uri` (voto di fiducia o incarichi di governo). Nessuna riga = dato non disponibile (D-49) | Bozza di Claude Code (T1.10), approvata dalla redazione il 2026-10-21 |
+| `gruppi_partiti.csv` | Gruppo (+ componente del Misto della Camera) → partito, con date e `fonte_uri`. `stato_partito = misto_nessuna_componente` (con `partito_id` vuoto) per il Misto senza componente (D-49) | Bozza di Claude Code (T1.10), approvata dalla redazione il 2026-10-21 |
+| `persone_partiti.csv` | Partito per persona, prevale sul gruppo: Misto del Senato dalle schede di attività del Senato, una URL per riga; `misto_nessuna_componente` dove la scheda non indica componenti (D-49) | Bozza di Claude Code (T1.10), approvata dalla redazione il 2026-10-21 |
+| `schede_editoriali.csv` | Schede neutre dei provvedimenti principali (una per provvedimento, D-39) | la redazione (bozze possibili via LLM) |
+| `note_anomalie.csv` | Note sulle votazioni con anomalia di fonte; sulle votazioni principali servono con `stato = approvata` (D-23, D-39) | la redazione |
+| `override_temi.csv` | Tema scelto dalla redazione per un provvedimento (D-63): `atto_id` = id di un atto o `provvedimento_id` (id_ddl_senato); prevale sempre. Si applica con `--step applica-override`. Colonne `tema_primario_fuso_da` e `tema_secondario_fuso_da`: tema prima della fusione dei temi (D-76), vuote se non cambiato | la redazione (137 scelte del 2026-11-01; 16 righe passate ai temi assorbenti il 2026-11-03, D-76) |
+| `commissioni_temi.csv` | Commissione primaria del Senato → temi candidati (D-63), dal confronto tra denominazione ufficiale e `include`/`esclude` di temi.csv: 1-3 candidati per commissione singola; riunite = unione dei candidati delle commissioni (anche più di 3; con più candidati il provvedimento va in revisione) | Bozza di Claude Code (T2.3), approvata dalla redazione il 2026-11-01 |
+| `correzioni_nomi.csv` | Grafia per la visualizzazione di nomi e cognomi pubblicati con l'apostrofo al posto dell'accento; il nome della fonte resta in `persona.nome_fonte`/`cognome_fonte` (D-33). Si applica solo se `valore_fonte` coincide ancora con la fonte. Grafia da it.wikipedia, verificata con data e luogo di nascita | Bozza di Claude Code, approvato dalla redazione il 2026-10-19 |
+| `periodi_senza_gruppo.csv` | Periodi senza alcun gruppo nella fonte ufficiale, verificati: i voti in questi giorni hanno "nessun gruppo registrato" e sono le sole eccezioni ammesse dal controllo `voti_senza_gruppo` (D-35) | la redazione |
+| `adesioni_integrazioni.csv` | Adesioni mancanti nei dati aperti, solo con una pagina ufficiale citata in `fonte_uri` (camera.it o senato.it); l'ETL le aggiunge con `fonte_id = manuale` (D-36). `componente` solo per il Misto della Camera | la redazione |
+| `presidenze_assemblea.csv` | Presidenze di Assemblea che lo SPARQL non pubblica (Senato), con la pagina ufficiale in `fonte_uri`; si uniscono agli incarichi della Camera nella vista `presidenza_assemblea` (D-47, D-50) | Claude Code su conferma della redazione del 2026-10-22 |
+| `fiducie_da_resoconto.csv` | Votazioni del Senato che il resoconto stenografico ufficiale riporta come questione di fiducia (`fonte_uri` = resoconto, `verificato_da`, `verificato_il`); la classificazione le legge con la regola `fiducia_da_resoconto`, prima delle altre, senza dedurre nulla dalla forma dell'oggetto (D-61) | la redazione (verifica sul resoconto, 2026-10-27); file scritto da Claude Code su sua richiesta |
+
+**Bozze** (non lette dall'ETL):
+
+| File | Contenuto | Compilato da |
+|---|---|---|
+| `gruppi_nomi_brevi.bozza.csv` | Nomi brevi leggibili dei 19 gruppi (D-92 (i)): `gruppo_id`, `ramo`, `nome_ufficiale`, `sigla`, `nome_breve_proposto`, `criterio` (solo parti tolte dal nome ufficiale e maiuscole/minuscole; stessa grafia per lo stesso gruppo politico alla Camera e al Senato) | Proposta di Claude Code (U1, 07/11/2026), da approvare dalla redazione |
+
+**Archivio** (`archivio/`): file non più usati dall'ETL, conservati per traccia.
+
+| File | Contenuto | Motivo |
+|---|---|---|
+| `archivio/*.bozza.csv` (4 file) | Bozze di T1.10 (gruppi_partiti, persone_partiti, partiti, partiti_governo) con i casi dubbi | Applicate ai file veri dopo la revisione della redazione del 2026-10-21 (D-49) |
+| `archivio/gruppi_nomi_brevi_2022.bozza.csv` | Bozza dei nomi brevi dei nomi storici dei gruppi (U2b) | Copiata in `gruppi_nomi_brevi_2022.csv` dopo l'approvazione della redazione dell'08/11/2026 (D-106) |
+| `archivio/gruppi_nomi_brevi_storici.bozza.csv` | Bozza dei nomi brevi di 3 nomi storici dei gruppi (U3) | Copiata in `gruppi_nomi_brevi_2022.csv` dopo l'approvazione della redazione del 09/11/2026 (D-110), task U4 |
+| `archivio/voti_chiave.csv` | Selezione editoriale dei voti chiave (vuota, solo intestazione) | Superato da D-39: le votazioni principali si calcolano per regola, senza selezione. Archiviato dalla redazione il 2026-10-20 |
+| `foto_parlamentari.csv` | Indirizzi ufficiali delle foto dei parlamentari (D-150): `persona_id`, `ramo`, `url_foto`, `fonte_uri` (scheda nei dati ufficiali), `condizioni_uri` e `condizioni_testo` (avviso legale del ramo), `verificato_il`, `esito`. Camera 415 (indirizzo del sito della Camera, verificato con HEAD), Senato 205 (in carica, collegati per id ufficiale): 205 copie identiche in `web/public/foto/senato/` (`url_foto = /foto/senato/<file>`, esito `copia_identica_file_ufficiale`, D-151; i 15 file salvati vuoti il 17/11 risalvati il 18/11). Il sito lo legge in build; non entra nel dataset aperto | Generato da `scripts/foto/genera_mappatura.py` (D-150, richiesta della redazione del 17/11/2026) |
+
+Le date sono in formato AAAA-MM-GG. Un campo `data_fine` vuoto significa "in corso".
+Le righe marcate "da verificare" vanno controllate sulle fonti ufficiali prima del lancio.

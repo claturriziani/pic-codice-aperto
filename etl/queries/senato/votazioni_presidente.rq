@@ -1,0 +1,8 @@
+# Senato · presidente di ciascuna votazione XIX per intervallo di date ({da}, {a} ISO), per anno (T1.8).
+PREFIX osr: <http://dati.senato.it/osr/>
+SELECT DISTINCT ?votazione ?presidente WHERE {
+  ?votazione a osr:Votazione ; osr:legislatura 19 ; osr:seduta ?seduta ; osr:presidente ?presidente .
+  ?seduta osr:dataSeduta ?data .
+  FILTER(STR(?data) >= "{da}" && STR(?data) <= "{a}")
+}
+ORDER BY ?votazione

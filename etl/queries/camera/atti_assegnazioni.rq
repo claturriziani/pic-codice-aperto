@@ -1,0 +1,24 @@
+# Camera · assegnazioni dei progetti di legge XIX alle commissioni (D-58 punto 2), per mese di presentazione dell'atto
+# e a pagine, come atti.rq: {da}, {a} = AAAAMMGG (dc:date dell'atto); {limit}, {offset} = paginazione (LIMIT ≤ 10000).
+# ocd:rif_assegnazione -> nodo assegnazione.rdf/a19_… con rdfs:label («Assegnato alla II Commissione Giustizia in sede
+# Referente il …»), ocd:rif_organo (uno per commissione: due righe per le commissioni riunite), ocd:sede, dc:date
+# (AAAAMMGG). Struttura verificata il 12/11/2026 su 7 atti (DATA_NOTES, registro del 12/11). ocd:rif_dibattito
+# (più valori per nodo) non serve qui e non si legge. La fonte non distingue commissione primaria e consultiva.
+# DISTINCT: senza, ogni riga torna due o più volte (prova del 12/11/2026, dicembre 2022: 182 righe per 84 assegnazioni).
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?atto ?assegnazione ?organo ?etichetta ?sede ?dataAssegnazione
+WHERE {
+  ?atto a ocd:atto ;
+        ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> ;
+        dc:date ?data ;
+        ocd:rif_assegnazione ?assegnazione .
+  FILTER(STR(?data) >= "{da}" && STR(?data) <= "{a}")
+  ?assegnazione ocd:rif_organo ?organo .
+  OPTIONAL { ?assegnazione rdfs:label ?etichetta }
+  OPTIONAL { ?assegnazione ocd:sede ?sede }
+  OPTIONAL { ?assegnazione dc:date ?dataAssegnazione }
+}
+ORDER BY ?atto ?assegnazione ?organo
+LIMIT {limit} OFFSET {offset}

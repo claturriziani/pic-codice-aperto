@@ -1,0 +1,20 @@
+# Camera · progetti di legge XIX per intervallo di date di presentazione (T2.1), 1 di 3: una riga per atto.
+# Predicati verificati su ac19_2822 (cache del 2026-10-18). La versione unica con firmatari e stati in UNION
+# è andata in 504 su un mese (25/10/2026): firmatari in atti_firmatari.rq, stati in atti_stati.rq.
+# {da}, {a} = date AAAAMMGG (dc:date è una stringa AAAAMMGG); {limit}, {offset} = paginazione (LIMIT ≤ 10000).
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+SELECT ?atto ?numero ?data ?tipo ?titolo ?natura ?iniziativa
+WHERE {
+  ?atto a ocd:atto ;
+        ocd:rif_leg <http://dati.camera.it/ocd/legislatura.rdf/repubblica_19> ;
+        dc:date ?data .
+  FILTER(STR(?data) >= "{da}" && STR(?data) <= "{a}")
+  OPTIONAL { ?atto dc:identifier ?numero }
+  OPTIONAL { ?atto dc:type ?tipo }
+  OPTIONAL { ?atto dc:title ?titolo }
+  OPTIONAL { ?atto ocd:rif_natura ?natura }
+  OPTIONAL { ?atto ocd:iniziativa ?iniziativa }
+}
+ORDER BY ?atto
+LIMIT {limit} OFFSET {offset}

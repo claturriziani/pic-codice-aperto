@@ -1,0 +1,26 @@
+# Camera · voti individuali di una seduta, per blocco di votazioni. VALIDATA il 2026-10-18.
+# Segnaposto: {seduta} (es. s19_722), {da_num}, {a_num} = numero della votazione nella seduta
+# (ultime 3 cifre dell'URI vs19_<seduta>_<NNN>). ~400 righe per votazione: blocchi da 20
+# votazioni ≈ 8.000 righe, sotto il tetto di 10.000 (D-20, D-24). Triple duplicate: DISTINCT.
+# dc:type: Favorevole | Contrario | Astensione | Non ha votato.
+# dc:description (opzionale): "In missione" | "Non ha partecipato" | "Presidente di turno".
+# Gruppo AL MOMENTO DEL VOTO: ocd:siglaGruppo e ocd:rif_gruppoParlamentare; componente del Misto: ocd:rif_componente.
+PREFIX ocd: <http://dati.camera.it/ocd/>
+PREFIX dc: <http://purl.org/dc/elements/1.1/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT DISTINCT ?votazione ?deputato ?espressione ?nota ?sigla ?gruppo ?componente
+WHERE {
+  ?votazione a ocd:votazione ;
+             ocd:rif_seduta <http://dati.camera.it/ocd/seduta.rdf/{seduta}> .
+  FILTER(xsd:integer(SUBSTR(STR(?votazione), STRLEN(STR(?votazione)) - 2)) >= {da_num}
+      && xsd:integer(SUBSTR(STR(?votazione), STRLEN(STR(?votazione)) - 2)) <= {a_num})
+  ?voto a ocd:voto ;
+        ocd:rif_votazione ?votazione ;
+        ocd:rif_deputato ?deputato ;
+        dc:type ?espressione .
+  OPTIONAL { ?voto dc:description ?nota }
+  OPTIONAL { ?voto ocd:siglaGruppo ?sigla }
+  OPTIONAL { ?voto ocd:rif_gruppoParlamentare ?gruppo }
+  OPTIONAL { ?voto ocd:rif_componente ?componente }
+}
+ORDER BY ?votazione ?deputato
