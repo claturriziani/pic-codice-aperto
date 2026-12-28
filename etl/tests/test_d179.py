@@ -18,7 +18,7 @@ def _errore(codice):
     return httpx.HTTPStatusError(str(codice), request=req, response=httpx.Response(codice, request=req))
 
 
-def _finta(monkeypatch, fallisce, codice=502, risponde=True):
+def _finta(monkeypatch, fallisce, codice=502):
     chiamate = []
     monkeypatch.setattr(ex, "leggi_query", lambda ramo, file: "{seduta} {da_num} {a_num}")
 
@@ -31,7 +31,7 @@ def _finta(monkeypatch, fallisce, codice=502, risponde=True):
         return [{"votazione": n} for n in range(a, b + 1)]
 
     monkeypatch.setattr(sparql_client, "query", query)
-    monkeypatch.setattr(sparql_client, "risponde", lambda fonte: risponde)
+    monkeypatch.setattr(config, "VOTI_ATTESA_DIVISIONE", 0)
     return chiamate
 
 
@@ -42,12 +42,26 @@ def test_blocco_502_si_divide_senza_perdere_votazioni(monkeypatch):
     assert chiamate == [(1, 40), (1, 20), (1, 10), (11, 20), (21, 40), (21, 30), (31, 40)]
 
 
-@pytest.mark.parametrize("codice,risponde", [(502, False), (503, True), (429, True)])
-def test_fonte_giu_non_si_divide(monkeypatch, codice, risponde):
-    chiamate = _finta(monkeypatch, lambda a, b: True, codice, risponde)
+@pytest.mark.parametrize("codice", [503, 429])
+def test_altri_errori_non_si_dividono(monkeypatch, codice):
+    chiamate = _finta(monkeypatch, lambda a, b: True, codice)
     with pytest.raises(httpx.HTTPStatusError):
         ex._voti_blocco_senato(SEDUTA, 1, 40, True)
     assert chiamate == [(1, 40)]
+
+
+def test_fonte_giu_poche_richieste(monkeypatch):
+    chiamate = _finta(monkeypatch, lambda a, b: True)
+    with pytest.raises(httpx.HTTPStatusError):
+        ex._voti_blocco_senato(SEDUTA, 1, 10, True)
+    assert chiamate == [(1, 10), (1, 5), (1, 3), (1, 2), (1, 1)]
+
+
+def test_blocchi_senato_da_10(monkeypatch):
+    chiamate = _finta(monkeypatch, lambda a, b: False)
+    voti = [{"seduta": SEDUTA, "numero": str(n)} for n in range(1, 26)]
+    righe = [r["votazione"] for blocco in ex.voti_senato(voti, True) for r in blocco]
+    assert chiamate == [(1, 10), (11, 20), (21, 30)] and set(range(1, 26)) <= set(righe)
 
 
 def test_singola_votazione_in_errore_ferma_il_ramo(monkeypatch):

@@ -8,9 +8,9 @@ Regole di scaricamento (D-20, D-24, DATA_NOTES "Raccomandazioni"):
 - Camera: metadati per mese in due query leggere (votazioni_meta.rq e votazioni_totali.rq; la
   versione con 19 OPTIONAL va in 504); se un mese fallisce o arriva al tetto si divide a metà.
 - Senato: metadati per anno (votazioni.rq), presidenti e votanti delle segrete per anno.
-- Voti individuali per seduta e per blocchi di numeri di votazione (Camera 20, Senato 40); un
+- Voti individuali per seduta e per blocchi di numeri di votazione (Camera 20, Senato 10); un
   blocco al tetto si dimezza, fino alla singola votazione: solo lì l'ETL si ferma (TroncamentoError).
-  Al Senato si dimezza anche un blocco in errore 500/502/504, se l'endpoint risponde (D-179).
+  Al Senato si dimezza anche un blocco in errore 500/502/504, dopo una pausa (D-179).
 - Nessuna query esplorativa pesante: le votazioni con namespace `intra` si cercano dal loro tipo.
 """
 
@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import logging
 import re
+import time
 from collections import defaultdict
 from datetime import date, timedelta
 from pathlib import Path
@@ -237,11 +238,9 @@ def _voti_blocco_senato(seduta_uri: str, da_num: int, a_num: int, refresh: bool)
         return sparql_client.query("senato", q, refresh=refresh)
     except (sparql_client.TroncamentoError, httpx.HTTPStatusError) as exc:
         troncata = isinstance(exc, sparql_client.TroncamentoError)
-        # D-179: il 27 e 28/12/2026 il primo blocco da 40 di una seduta riceveva 502 a ogni tentativo, mentre le altre
-        # query del Senato rispondevano. Su 500, 502 e 504 si divide solo se l'endpoint risponde a una query minima:
-        # con la fonte giù dividere moltiplicherebbe le richieste a vuoto.
-        if not troncata and (exc.response.status_code not in (500, 502, 504) or da_num == a_num
-                             or not sparql_client.risponde("senato")):
+        # D-179: su 500, 502 e 504 si divide dopo una pausa. Con la fonte giù le richieste restano poche: ci si ferma
+        # alla prima votazione che da sola resta in errore, e l'errore arriva ai tentativi di D-29.
+        if not troncata and (exc.response.status_code not in (500, 502, 504) or da_num == a_num):
             raise
         if da_num == a_num:
             raise sparql_client.TroncamentoError(
@@ -249,6 +248,8 @@ def _voti_blocco_senato(seduta_uri: str, da_num: int, a_num: int, refresh: bool)
         meta = (da_num + a_num) // 2
         log.warning("senato %s %d-%d %s, divido", seduta_uri, da_num, a_num,
                     "al tetto" if troncata else f"in errore (HTTP {exc.response.status_code})")
+        if not troncata:
+            time.sleep(config.VOTI_ATTESA_DIVISIONE)
         return (_voti_blocco_senato(seduta_uri, da_num, meta, refresh)
                 + _voti_blocco_senato(seduta_uri, meta + 1, a_num, refresh))
 

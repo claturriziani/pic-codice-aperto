@@ -66,7 +66,12 @@ SPARQL_MAX_PAGE_SIZE = SPARQL_SERVER_MAX_ROWS - 1
 VOTI_MAX_GIORNI_PER_QUERY = 1
 # Voti individuali per seduta e blocchi di numeri di votazione (D-24): ~400 righe per votazione
 # alla Camera, ~200 al Senato, quindi blocchi da ~8.000 righe, sotto il tetto di 10.000.
-VOTI_BLOCCO = {"camera": 20, "senato": 40}
+# D-179: al Senato 10 votazioni per blocco (circa 2.000 righe). Il 27 e 28/12/2026 i blocchi da 40 ricevevano 502 a ogni
+# tentativo, quelli fino a 2.196 righe HTTP 200.
+VOTI_BLOCCO = {"camera": 20, "senato": 10}
+# D-179: attesa prima di dividere un blocco del Senato in errore 5xx: il 28/12/2026, subito dopo il 502, anche `ASK {}`
+# riceveva HTTP 500, mentre 20 minuti dopo le altre query rispondevano.
+VOTI_ATTESA_DIVISIONE = _env_float("VOTI_ATTESA_DIVISIONE", 60.0)  # secondi
 
 USER_AGENT = "chimirappresenta-etl/0.1 (progetto non profit; dati aperti Camera e Senato)"
 
