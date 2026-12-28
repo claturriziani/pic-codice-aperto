@@ -10,6 +10,7 @@ Regole di scaricamento (D-20, D-24, DATA_NOTES "Raccomandazioni"):
 - Senato: metadati per anno (votazioni.rq), presidenti e votanti delle segrete per anno.
 - Voti individuali per seduta e per blocchi di numeri di votazione (Camera 20, Senato 40); un
   blocco al tetto si dimezza, fino alla singola votazione: solo lì l'ETL si ferma (TroncamentoError).
+  Al Senato si dimezza anche un blocco in errore 500/502/504, se l'endpoint risponde (D-179).
 - Nessuna query esplorativa pesante: le votazioni con namespace `intra` si cercano dal loro tipo.
 """
 
@@ -234,12 +235,20 @@ def _voti_blocco_senato(seduta_uri: str, da_num: int, a_num: int, refresh: bool)
          .replace("{da_num}", str(da_num)).replace("{a_num}", str(a_num)))
     try:
         return sparql_client.query("senato", q, refresh=refresh)
-    except sparql_client.TroncamentoError:
+    except (sparql_client.TroncamentoError, httpx.HTTPStatusError) as exc:
+        troncata = isinstance(exc, sparql_client.TroncamentoError)
+        # D-179: il 27 e 28/12/2026 il primo blocco da 40 di una seduta riceveva 502 a ogni tentativo, mentre le altre
+        # query del Senato rispondevano. Su 500, 502 e 504 si divide solo se l'endpoint risponde a una query minima:
+        # con la fonte giù dividere moltiplicherebbe le richieste a vuoto.
+        if not troncata and (exc.response.status_code not in (500, 502, 504) or da_num == a_num
+                             or not sparql_client.risponde("senato")):
+            raise
         if da_num == a_num:
             raise sparql_client.TroncamentoError(
                 f"senato: la votazione {seduta_uri} n. {da_num} da sola supera il tetto di righe") from None
         meta = (da_num + a_num) // 2
-        log.warning("senato %s %d-%d al tetto, divido", seduta_uri, da_num, a_num)
+        log.warning("senato %s %d-%d %s, divido", seduta_uri, da_num, a_num,
+                    "al tetto" if troncata else f"in errore (HTTP {exc.response.status_code})")
         return (_voti_blocco_senato(seduta_uri, da_num, meta, refresh)
                 + _voti_blocco_senato(seduta_uri, meta + 1, a_num, refresh))
 

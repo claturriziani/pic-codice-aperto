@@ -115,6 +115,20 @@ ANAGRAFICA_RIPROVE_VUOTA = int(os.getenv("ANAGRAFICA_RIPROVE_VUOTA", "2"))
 ANAGRAFICA_ATTESA_VUOTA = _env_float("ANAGRAFICA_ATTESA_VUOTA", 60.0)  # secondi
 # D-29: dopo 3 notti consecutive senza aggiornamento di un ramo il run fallisce (arriva l'email).
 NOTTE_MAX_NOTTI_SENZA_AGGIORNAMENTO = 3
+# D-179: sospensioni annunciate dalla fonte: (giorno in cui è stata letta l'avvertenza, ultimo giorno indicato), estremi
+# compresi. In quei giorni il ramo si prova come sempre (tentativi di D-29) ma le sue notti ferme non fanno fallire il
+# run: l'altro ramo si pubblica con codice 0. Se la fonte riapre prima, il ramo si aggiorna da solo; dal giorno dopo
+# l'ultimo indicato torna la soglia di D-29.
+# Camera, testo della fonte del 27/12/2026: «Endpoint SPARQL sospeso per manutenzione. Il servizio sara' riaperto entro
+# il 25 gennaio 2027.»
+SOSPENSIONI_FONTE = {"camera": (date(2026, 12, 27), date(2027, 1, 25))}
+
+
+def fonte_sospesa(ramo: str, oggi: date) -> bool:
+    periodo = SOSPENSIONI_FONTE.get(ramo)
+    return periodo is not None and periodo[0] <= oggi <= periodo[1]
+
+
 # Stato della procedura (notti senza aggiornamento, rotazione del Senato): viaggia con il database nella cache di Actions.
 # Scelte editoriali in attesa (issue GitHub): votazioni dal giorno dopo l'ultimo dato su cui la redazione ha fatto
 # le scelte (ultimo dato all'11/11/2026: Camera 14/10, Senato 15/10).

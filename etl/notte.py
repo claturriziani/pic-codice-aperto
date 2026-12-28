@@ -13,7 +13,8 @@ Poi, se almeno un ramo è aggiornato: atti (dalla cache) -> tipi -> temi -> prin
 
 Fonte giù (D-29): dopo il primo tentativo, altri config.NOTTE_TENTATIVI_EXTRA a distanza di config.NOTTE_ATTESA_TENTATIVO
 secondi; poi il ramo resta con i dati del giorno prima. Dopo config.NOTTE_MAX_NOTTI_SENZA_AGGIORNAMENTO notti consecutive
-senza aggiornamento di un ramo il run fallisce (codice 2). Un errore che non è della fonte (dati, codice) non si ritenta.
+senza aggiornamento di un ramo il run fallisce (codice 2), salvo una sospensione annunciata dalla fonte
+(config.SOSPENSIONI_FONTE, D-179). Un errore che non è della fonte (dati, codice) non si ritenta.
 
 Codici di uscita: 0 riuscito; 1 errore della pipeline (anche controlli bloccanti: niente da pubblicare); 2 dati pubblicabili
 ma un ramo è fermo da troppe notti o ha un errore non di fonte (si pubblica, poi il run fallisce e arriva l'email).
@@ -96,7 +97,8 @@ def aggiorna_contatori(stato: dict[str, Any], aggiornati: dict[str, bool], oggi:
             stato["ultimo_aggiornamento"][r] = oggi.isoformat()
         else:
             stato["notti_senza_aggiornamento"][r] = stato["notti_senza_aggiornamento"].get(r, 0) + 1
-        if stato["notti_senza_aggiornamento"][r] >= config.NOTTE_MAX_NOTTI_SENZA_AGGIORNAMENTO:
+        if (stato["notti_senza_aggiornamento"][r] >= config.NOTTE_MAX_NOTTI_SENZA_AGGIORNAMENTO
+                and not config.fonte_sospesa(r, oggi)):  # D-179: sospensione annunciata, il run non fallisce
             fermi.append(r)
     return fermi
 

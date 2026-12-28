@@ -183,6 +183,15 @@ def _fetch_con_pausa_waf(fonte: str, sparql: str) -> dict:
             time.sleep(config.WAF_PAUSA)
 
 
+def risponde(fonte: str) -> bool:
+    """Vero se l'endpoint risponde ora a una query minima, saltando le copie di CloudFront (D-179). Mai in cache."""
+    try:
+        _fetch(fonte, variante_senza_copia(ASK_VUOTA))
+    except (SparqlError, httpx.HTTPError, json.JSONDecodeError):
+        return False
+    return True
+
+
 def _flatten(data: dict) -> list[dict]:
     """Bindings SPARQL -> lista di dict {variabile: valore}. Variabili non legate = assenti (non None)."""
     return [{k: v["value"] for k, v in b.items()} for b in data["results"]["bindings"]]
